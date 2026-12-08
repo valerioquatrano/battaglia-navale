@@ -88,6 +88,10 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(13,43,69,.35)}
 #menu h1{font:900 84px/1 "Arial Black","Segoe UI Black";color:#FFC300;-webkit-text-stroke:7px #1b1b1b;paint-order:stroke;text-shadow:0 8px 0 #1b1b1b}
 #menu .lv{display:flex;gap:18px}
+#continua{display:flex;align-items:center;gap:26px;padding:14px 46px;background:#FFC300;border:6px solid #1b1b1b;border-radius:26px;box-shadow:0 8px 0 #1b1b1b;cursor:pointer;animation:luce 1.6s ease-in-out infinite}
+#continua.forte{animation:forte .8s ease-in-out infinite}
+#continua .t{font:900 54px "Segoe UI";color:#1b1b1b}
+#continua .n{width:96px;height:96px;border-radius:50%;background:#fff;border:6px solid #1b1b1b;font:900 56px/84px "Segoe UI";text-align:center;color:#1b1b1b}
 #menu .lv div{width:104px;height:104px;border-radius:50%;border:6px solid #1b1b1b;font:900 50px/92px "Segoe UI";text-align:center;color:#fff;cursor:pointer;box-shadow:0 7px 0 #1b1b1b;position:relative}
 #menu .lv div.fatto:after{content:"★";position:absolute;right:-8px;top:-14px;font-size:40px;color:#FFD21F;-webkit-text-stroke:3px #1b1b1b;line-height:1}
 #menu .lv div.prossimo{animation:luce 1.6s ease-in-out infinite;outline:6px solid #FFE36B}
@@ -426,7 +430,7 @@ let liv=1,LV=null,BP=null,BM=null,pirati=[],mie=[],colpiP=new Set(),colpiM=new S
 // solo per le prove automatiche (foto da vicino)
 window._dbg={get nuovo(){return nuovo},get posa(){return posa},get cam(){return cam},get palco(){return palco},get THREE(){return THREE}};
 const G=window.G={get stato(){return stato},get liv(){return liv},get pirati(){return pirati.map(n=>({tipo:n.tipo,celle:celle(n).map(c=>[c.i+LV.x[0],c.j+LV.y[0]]),colpi:n.colpi,giu:n.giu,mondo:n.mondo}))},
-  get mie(){return mie.map(n=>({tipo:n.tipo,celle:n.i==null?[]:celle(n).map(c=>[c.i+LV.x[0],c.j+LV.y[0]])}))},get sel(){return {...sel}},get ultimaScena(){return ultimoTipo},get colpoPirati(){return colpoP&&{x:colpoP.x,y:colpoP.y}}};
+  get mie(){return mie.map(n=>({tipo:n.tipo,colpi:n.colpi||0,giu:!!n.giu,celle:n.i==null?[]:celle(n).map(c=>[c.i+LV.x[0],c.j+LV.y[0]])}))},get fatto(){return {lim:LV&&{x:LV.x,y:LV.y},tiri,colpiP:[...colpiP].sort(),colpiM:[...colpiM].sort(),segniP:BP?BP.segni.children.length:0,segniM:BM?BM.segni.children.length:0,hud:$('hud').innerHTML}},get sel(){return {...sel}},get ultimaScena(){return ultimoTipo},get colpoPirati(){return colpoP&&{x:colpoP.x,y:colpoP.y}}};
 
 // ---------- telecamera ----------
 const VIS={cx:470,cy:425,w:700,h:590};
@@ -1184,13 +1188,14 @@ function piazzaPirati(){const val=n=>celle(n).map(c=>[c.i+LV.x[0],c.j+LV.y[0]]);
     if(!ok)continue;
     if(LV.zero&&!pirati.some(n=>val(n).some(([x,y])=>x==0||y==0)))continue;
     return}}
-async function iniziaLivello(n){naviMenu.forEach(togli);naviMenu=[];pappEl?.remove();pappEl=null;liv=n;LV=LIV[n];frasiLivello(n);stato='prepara';modo='';togliEtichette();PAN.style.display='none';$('menu')?.remove();$('avanti')?.remove();FX.innerHTML='';
+async function iniziaLivello(n,rip){if(!rip&&!Q.get('livello'))cancellaPartita();naviMenu.forEach(togli);naviMenu=[];pappEl?.remove();pappEl=null;liv=n;LV=LIV[n];frasiLivello(n);stato='prepara';modo='';togliEtichette();PAN.style.display='none';$('menu')?.remove();$('avanti')?.remove();FX.innerHTML='';
   for(const B of [BP,BM])if(B)togli(B.g);mie.forEach(m=>{togli(m.g);m.giro?.remove()});
   colpiP=new Set();colpiM=new Set();tiri=0;sel={x:null,y:null};ultimoTipo='';colpoP=null;G.vinto=null;
   applicaScenario(LV.sc);const nx=LV.x[1]-LV.x[0]+1,ny=LV.y[1]-LV.y[0]+1;
   dim={pz:0,pd:ny*C,mz:ny*C+12,larg:nx*C/2};BP=faiQuadrante(LV.x,LV.y,0,dim.pz,'pirati');BM=faiQuadrante(LV.x,LV.y,0,dim.mz,'mio');zoneMondi(BP,true);zoneMondi(BM,false);
   faiDeco(LV.sc,dim);luceSu(0,dim.mz/2);piazzaPirati();
   mie=(LV.mie||['G','P','P2']).map(t=>({tipo:t,len:TIPI[t].len,i:null,j:null,oriz:true,colpi:0,giu:false}));hud();
+  if(rip)return riprendi(rip);
   await mettiNavi()}
 
 // ---------- il bambino mette le sue navi ----------
@@ -1238,7 +1243,7 @@ function cellaDa(n){const L=n.len-1,gx=n.g.position.x,gz=n.g.position.z;const fi
   if(Math.abs(fi-i)>.75||Math.abs(fj-j)>.75)return null;const c={i,j};return libere(BM,{...n,...c},[],false)?c:null}
 const ombra=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x2FCB5A,transparent:true,opacity:.55,depthWrite:false}));ombra.rotation.x=-P2;ombra.position.y=.09;ombra.renderOrder=5;ombra.visible=false;S.add(ombra);
 function mostraOmbra(c,n){ombra.visible=!!c;if(!c)return;const p=centro(BM,{...n,...c});ombra.position.x=p.x;ombra.position.z=p.z;ombra.scale.set(n.oriz?n.len*C:C,n.oriz?C:n.len*C,1)}
-function finePiazza(){$('via')?.remove();$('dado')?.remove();mie.forEach(n=>{n.giro?.remove();n.giro=null});togliEtichette();FX.innerHTML='';hud();versoMira(true)}
+function finePiazza(){$('via')?.remove();$('dado')?.remove();mie.forEach(n=>{n.giro?.remove();n.giro=null});togliEtichette();FX.innerHTML='';hud();salvaPartita('mira');versoMira(true)}
 
 // ---------- mira ----------
 async function versoMira(prima=false){stato='anim';modo='';griglieVisibili(false);togliEtichette();PAN.style.display='none';
@@ -1263,7 +1268,8 @@ async function fuoco(){if(stato!='mira')return;const x=sel.x,y=sel.y,k=x+','+y;i
   const pr=scena(sc,nave?.tipo,nave?(EQUIP_MONDO[nave.mondo]||EQUIP)[nave.tipo]:[]);fine();await pr;
   if(nave?.giu)relitto(nave);hud();
   if(pirati.every(n=>n.giu))return vittoria();
-  if(LV.spara&&(!LV.ogni||tiri%LV.ogni==0)){await turnoPirati();if(mie.every(n=>n.giu))return sconfitta()}
+  const tocca=LV.spara&&(!LV.ogni||tiri%LV.ogni==0);salvaPartita(tocca?'pirati':'mira');
+  if(tocca){await turnoPirati();if(mie.every(n=>n.giu))return sconfitta();salvaPartita('mira')}
   const f2=await lampo();metti(quadroLargo());f2();await versoMira()}
 function relitto(n){const g=modelloNave(n,false);const c=centro(BP,n);BP.segni.add(g);const terra=n.mondo&&n.mondo!='baia';g.position.set(c.x,terra?.05:-.9,c.z);orienta(g,n);g.rotation.z=terra?.15:.12;if(terra)g.scale.y=.45;n.relitto=g}
 
@@ -1294,6 +1300,36 @@ async function turnoPirati(){const f=await lampo();metti(quadroLargo());f();grig
 // ---------- fine livello ----------
 function salvaFatto(n){try{const f=JSON.parse(localStorage.getItem('bn-fatti')||'[]');if(!f.includes(n))f.push(n);localStorage.setItem('bn-fatti',JSON.stringify(f))}catch(e){}}
 function fatti(){try{return JSON.parse(localStorage.getItem('bn-fatti')||'[]')}catch(e){return[]}}
+
+// ---------- continua dove ero (Valerio 8/12/2026: «Sì, aggiungi il continua dove ero») ----------
+// Si salva la partita dopo il piazzamento e dopo ogni tiro completo (tuo e dei pirati); si cancella a fine livello o con «nuova partita».
+// Si salvano le POSIZIONI delle navi (non il seme: rnd è condiviso con le decorazioni) e le caselle sparate; colpi e navi giù si ricalcolano da lì, così non possono essere incoerenti.
+function salvaPartita(turno){if(Q.get('livello')||!LV)return;try{localStorage.setItem('bn-partita',JSON.stringify({v:1,liv,tiri,turno,seme,pir:pirati.map(n=>({t:n.tipo,m:n.mondo,i:n.i,j:n.j,o:n.oriz})),mie:mie.map(n=>({t:n.tipo,i:n.i,j:n.j,o:n.oriz})),cP:[...colpiP],cM:[...colpiM]}))}catch(e){}}
+function cancellaPartita(){try{localStorage.removeItem('bn-partita')}catch(e){}}
+function leggiPartita(){if(Q.get('livello'))return null;let raw=null;try{raw=localStorage.getItem('bn-partita')}catch(e){return null}if(!raw)return null;
+  try{const s=JSON.parse(raw),I=Number.isInteger;if(!s||s.v!==1||!I(s.liv)||s.liv<1||s.liv>=LIV.length||!I(s.tiri)||s.tiri<0||!['mira','pirati'].includes(s.turno))throw 0;
+    const L=LIV[s.liv],B={nx:L.x[1]-L.x[0]+1,ny:L.y[1]-L.y[0]+1},lm=L.mie||['G','P','P2'];
+    if(!Array.isArray(s.pir)||s.pir.length!=L.pir.length||!Array.isArray(s.mie)||s.mie.length!=lm.length||!Array.isArray(s.cP)||!Array.isArray(s.cM))throw 0;
+    const mk=(d,t)=>({tipo:t,len:TIPI[t].len,i:d.i,j:d.j,oriz:d.o===true});const ok=d=>d&&I(d.i)&&I(d.j)&&typeof d.o=='boolean';
+    const P=s.pir.map((d,k)=>{if(!ok(d)||d.t!==L.pir[k][0]||d.m!==L.pir[k][1])throw 0;return {...mk(d,d.t),mondo:d.m}});
+    P.forEach(n=>{if(!libere(B,n,P,true)||!celle(n).every(c=>mondoDi(c.i+L.x[0],c.j+L.y[0])==n.mondo))throw 0});
+    const M=s.mie.map((d,k)=>{if(!ok(d)||d.t!==lm[k])throw 0;return mk(d,d.t)});M.forEach(n=>{if(!libere(B,n,M,false))throw 0});
+    const sp=(a,N)=>{const u=new Set(a);if(u.size!=a.length)throw 0;a.forEach(k=>{if(typeof k!='string'||!/^-?\d+,-?\d+$/.test(k))throw 0;const [x,y]=k.split(',').map(Number);if(x<L.x[0]||x>L.x[1]||y<L.y[0]||y>L.y[1])throw 0});
+      return N.every(n=>celle(n).every(c=>u.has((c.i+L.x[0])+','+(c.j+L.y[0]))))};
+    if(sp(s.cP,P)||(L.spara&&sp(s.cM,M))||(!L.spara&&s.cM.length))throw 0; // partita già finita: non si riprende
+    return s}catch(e){cancellaPartita();return null}}
+async function riprendi(s){
+  colpiP=new Set(s.cP);colpiM=new Set(s.cM);tiri=s.tiri;
+  const dentro=(n,set)=>celle(n).filter(c=>set.has((c.i+LV.x[0])+','+(c.j+LV.y[0]))).length;
+  s.pir.forEach((d,k)=>{const n=pirati[k];n.i=d.i;n.j=d.j;n.oriz=d.o;n.colpi=dentro(n,colpiP);n.giu=n.colpi>=n.len});
+  mie.forEach((n,k)=>{const d=s.mie[k];n.i=d.i;n.j=d.j;n.oriz=d.o;n.colpi=dentro(n,colpiM);n.giu=n.colpi>=n.len;
+    n.g=modelloNave(n,true);n.g.userData.nave=n;const c=centro(BM,n);n.g.position.set(c.x,n.giu?-1:-.2,c.z);orienta(n.g,n);if(n.giu)n.g.rotation.z=.15});
+  const tocca=(n,set,x,y)=>celle(n).some(c=>c.i+LV.x[0]==x&&c.j+LV.y[0]==y);
+  colpiP.forEach(k=>{const [x,y]=k.split(',').map(Number);if(pirati.some(n=>tocca(n,colpiP,x,y)))segnoFuoco(BP,x,y);else segnoMancato(BP,x,y)});
+  colpiM.forEach(k=>{const [x,y]=k.split(',').map(Number);if(mie.some(n=>tocca(n,colpiM,x,y)))segnoFuoco(BM,x,y);else segnoMancato(BM,x,y)});
+  pirati.forEach(n=>{if(n.giu)relitto(n)});hud();metti(quadroLargo());
+  if(s.turno=='pirati'){await turnoPirati();if(mie.every(n=>n.giu))return sconfitta();salvaPartita('mira')}
+  await versoMira(true)}
 
 // ---------- piccolo test sugli assi a fine livello (Valerio 8/12/2026: «alla fine dei livelli farei un piccolo test sugli assi cartesiani al bambino») ----------
 // 4 domande col linguaggio del gioco (X arancione, Y verde, numeri, niente testo da leggere): due volte «leggi il punto» (bandiera → tocca X e Y), due volte «metti il punto» (il pappagallo dice X e Y → tocca la casella). Chi sbaglia vede la risposta giusta e va avanti.
@@ -1329,16 +1365,17 @@ async function testAssi(){if(navigator.webdriver&&!Q.get('test'))return;
     ok?SND.ok():SND.no();parla(frase(ok?'bravo':'quasi'));G.testRisposte=(G.testRisposte||[]);G.testRisposte.push({k,ok});await attendi(ok?1100:2300);r.remove()}
   pro.innerHTML=Array.from({length:N},(_,i)=>pallini[i]?IC.verde:IC.rosso).join(' ');G.testGiuste=giuste;
   const b=document.createElement('div');b.className='tt';b.style.top='700px';b.textContent=giuste==N?'Bravissimo!':'Bravo!';T.appendChild(b);coriandoli();SND.fanfara();await attendi(1800);T.remove()}
-async function vittoria(){stato='anim';salvaFatto(liv);const f=await lampo();const pr=scena('VITTORIA');f();await pr;metti(quadroLargo());G.testGiuste=null;G.testRisposte=[];await testAssi();stato='vinto';G.vinto=liv;
+async function vittoria(){stato='anim';cancellaPartita();salvaFatto(liv);const f=await lampo();const pr=scena('VITTORIA');f();await pr;metti(quadroLargo());G.testGiuste=null;G.testRisposte=[];await testAssi();stato='vinto';G.vinto=liv;
   if(liv<LIV.length-1){FX.innerHTML='';el('stellona','★',[640,330],FX);coriandoli();SND.fanfara();anim(500,k=>FX.querySelector('.stellona').style.transform=`translate(-50%,-50%) scale(${eBack(k)})`);const b=el('btn giallo acceso','▶',[1090,670],UI,'width:150px;height:110px;font-size:64px');b.id='avanti';luceT=ora;b.onpointerdown=()=>{audio();b.remove();iniziaLivello(liv+1)};ogni.push(()=>{if(b.isConnected&&(ora-luceT)*SPEED>20000)b.classList.add('forte')})}
   else menu()}
-async function sconfitta(){stato='anim';const f=await lampo();const pr=scena('SCONFITTA');f();await pr;metti(quadroLargo());stato='perso';const b=el('btn giallo acceso','↻',[1090,670],UI,'width:150px;height:110px;font-size:64px');b.id='avanti';b.onpointerdown=()=>{audio();b.remove();iniziaLivello(liv)}}
+async function sconfitta(){stato='anim';cancellaPartita();const f=await lampo();const pr=scena('SCONFITTA');f();await pr;metti(quadroLargo());stato='perso';const b=el('btn giallo acceso','↻',[1090,670],UI,'width:150px;height:110px;font-size:64px');b.id='avanti';b.onpointerdown=()=>{audio();b.remove();iniziaLivello(liv)}}
 
 // ---------- menu dei livelli ----------
-function menu(){stato='menu';modo='';PAN.style.display='none';togliEtichette();$('hud').innerHTML='';const f=fatti(),pross=LIV.map((_,k)=>k).slice(1).find(n=>!f.includes(n))||1;
+function menu(){stato='menu';modo='';PAN.style.display='none';togliEtichette();$('hud').innerHTML='';const sv=leggiPartita(),f=fatti(),pross=sv?-1:(LIV.map((_,k)=>k).slice(1).find(n=>!f.includes(n))||1);
   const m=el('','',[0,0],UI);m.id='menu';m.style.left=m.style.top='';m.innerHTML='<h1>'+IC.ancora+' Battaglia navale '+IC.bandiera+'</h1><div class="lv"></div>';
   const lv=m.querySelector('.lv');for(let n=1;n<LIV.length;n++){const d=document.createElement('div');d.textContent=n;d.style.background=n==pross?'#FFC300':'#3BA3E8';if(n==pross)d.style.color='#1b1b1b';if(f.includes(n))d.classList.add('fatto');if(n==pross)d.classList.add('prossimo');d.onpointerdown=()=>{audio();SND.clic();iniziaLivello(n)};lv.appendChild(d)}
-  setTimeout(()=>lv.querySelector('.prossimo')?.classList.add('forte'),20000/SPEED)}
+  if(sv){const c=document.createElement('div');c.id='continua';c.innerHTML=`<span class="t">CONTINUA</span><span class="n">${sv.liv}</span><svg width="64" height="64" viewBox="0 0 64 64"><path d="M14 8L54 32L14 56Z" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="6" stroke-linejoin="round"/></svg>`;c.onpointerdown=()=>{audio();SND.clic();iniziaLivello(sv.liv,sv)};m.insertBefore(c,lv)}
+  setTimeout(()=>{(lv.querySelector('.prossimo')||$('continua'))?.classList.add('forte')},20000/SPEED)}
 let naviMenu=[],pappEl=null;
 function sfondoMenu(){naviMenu.forEach(togli);naviMenu=[];applicaScenario('baia');dim={pz:0,pd:6*C,mz:6*C+12,larg:6*C/2};faiDeco('baia',dim);luceSu(0,10);
   const g=nuovo('ship-pirate-large',{lung:6.4});g.position.set(-4,-.3,6);g.rotation.y=.6;dondola(g);const b=nuovo('ship-large',{lung:5.4,blu:true});b.position.set(6,-.3,14);b.rotation.y=-2.4;dondola(b,.05,1.3);naviMenu=[g,b];
