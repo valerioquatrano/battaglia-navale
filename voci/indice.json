@@ -19,7 +19,12 @@
 "Fuoco, ciurma, palla in arrivo!": "e-b483c4b745.mp3",
 "Non ci hai presi, marinaio d'acqua dolce!": "e-700f782256.mp3",
 "Tutti in acqua, ciurma! Che freddo!": "e-1c9ceb349a.mp3",
-"Datti una mossa, filibustiere!": "e-101bf33e5f.mp3"
+"Datti una mossa, filibustiere!": "e-101bf33e5f.mp3",
+"Asciutto!": "e-abd9b29bb1.mp3",
+"Entra acqua!": "e-ce2acf64b0.mp3",
+"Non è il mio!": "e-46cd64fca4.mp3",
+"Pulito!": "e-7cef7d88a9.mp3",
+"Riparato!": "e-cbeacf832f.mp3"
 },
 "anne": {
 "Ih ih ih! Acqua!": "e-513d89e4eb.mp3",
@@ -37,7 +42,14 @@
 "Ih ih! Centro perfetto, ciurma!": "e-bfeb3c7c0c.mp3",
 "Ih ih! Che solletico, ciurma!": "e-5c8a5fdd0c.mp3",
 "Ops, che pasticcio, ciurma!": "e-f8502047c5.mp3",
-"Preso, preso, ciurma!": "e-7f406c52f2.mp3"
+"Preso, preso, ciurma!": "e-7f406c52f2.mp3",
+"Aiuto!": "e-248c37611f.mp3",
+"Che disastro!": "e-35203ca9c3.mp3",
+"Ciao ciao!": "e-48359e5fb6.mp3",
+"Scappo!": "e-68612fe882.mp3",
+"Ci segue!": "e-96bbcbe292.mp3",
+"Presa!": "e-eb1c0c0d09.mp3",
+"Si sgonfia!": "e-ab4303decf.mp3"
 },
 "henry": {
 "Mmm… cinque minuti ancora…": "e-bde3890e48.mp3",
@@ -53,7 +65,10 @@
 "Mmm… lasciami dormire, mozzo…": "e-1f6b695829.mp3",
 "Mmm… non male, non male, mozzo.": "e-ccc425be3b.mp3",
 "Mmm… pazienza, mozzo.": "e-2a58c55729.mp3",
-"Ronf… eh? Chi è, mozzo?": "e-ebbd38a181.mp3"
+"Ronf… eh? Chi è, mozzo?": "e-ebbd38a181.mp3",
+"Aspettatemi!": "e-d4db932391.mp3",
+"Mmm… bravo, ragazzo.": "e-6c859a0fae.mp3",
+"Mmm… troppo vento.": "e-6163116faa.mp3"
 },
 "predone": {
 "Che bel ponte lucido!": "e-3b89f9030a.mp3",
@@ -103,7 +118,9 @@
 "Shhh… bel colpo, ciurma.": "e-2ae1c488d7.mp3",
 "Shhh… per poco, ciurma.": "e-92d3155644.mp3",
 "Shhh… preso, ciurma!": "e-d736013681.mp3",
-"Shhh… silenzio, ciurma!": "e-68a262fafd.mp3"
+"Shhh… silenzio, ciurma!": "e-68a262fafd.mp3",
+"Salvi!": "e-d836f88f35.mp3",
+"Si salvi chi può!": "e-f8791625bb.mp3"
 },
 "soldato": {
 "Agli ordini!": "e-2e4eb162a5.mp3",
@@ -192,7 +209,8 @@
 "Provaci di nuovo, terrestre!": "e-b848b4f050.mp3",
 "Hai mirato alla luna, terrestre!": "e-27bc45c833.mp3",
 "Non mi hai preso!": "e-d4c357f83f.mp3",
-"Glop glop! Ciao!": "e-f11579c040.mp3"
+"Glop glop! Ciao!": "e-f11579c040.mp3",
+"Glip! Ahi ahi!": "e-a6b9775ba5.mp3"
 },
 "narratore": {
 "Acqua!": "e-e6d8cae67f.mp3",

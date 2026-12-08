@@ -648,7 +648,7 @@ const SCENE={
   ps.forEach(p=>posa(p,'No'));bub('Non è il mio!',ps[0],2.2);SND.risata();await attendi(1500)},
  // ---- affondamenti: tutte con affonda() (proposta B), ognuna col suo finale diverso ----
  async PA1(t,cr){vicino(2.8,.6,1.2,1);const n=naveP(t,-.6,0);dondola(n);const a=P_(cr[0],.3,1.05,.2);
-  await affonda(n,[a],{frasi:['Che disastro!'],ciao:null});const o=ombrello(5.2,.2,2.1);o.rotation.z=-.35;o.scale.setScalar(.01);await scala3(o,.01,1,350,eBack);posa(a,'Idle');bub('Che relax!',a,2);await attendi(1300)},
+  await affonda(n,[a],{frasi:['Che disastro!'],ciao:null});const o=ombrello(5.2,.2,2.1);o.rotation.z=-.35;o.scale.setScalar(.01);await scala3(o,.01,1,350,eBack);posa(a,'Idle');bub('Che bella dormita, ciurma!',a,2);await attendi(1300)},
  async PA2(t,cr){vicino(4,0,1.25,1);const is=isola(7.6,-1.2,2.1,1,palco);const n=naveP(t,0,0);dondola(n);const ps=[...cr,'mako','henry'].filter((v,k,a)=>a.indexOf(v)==k).slice(0,3).map((p,k)=>P_(p,[-1.2,.8,1.6][k],1.05,.3,{alt:1.3}));
   await affonda(n,ps,{barche:[{x:3,z:2,meta:[4.6,1.5]}],ciao:null});
   for(const [k,p] of ps.entries()){posa(p,'Jump',{loop:false});await arco(p,p.position,v3(7+k*.6,.5,-1.3+k*.3),1.6,450)}ps.forEach(p=>posa(p,'Yes'));bub('Salvi!',ps[1]||ps[0],1.8);SND.ok();await attendi(1300)},
