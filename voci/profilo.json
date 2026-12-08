@@ -1,14 +1,99 @@
 {
  "personaggi": {
-  "capitano": {"personaggio": "capitano pirata", "tipo": "umano", "effetto": "nessuno", "tono_hz": [60, 160]},
-  "henry": {"personaggio": "Henry, vecchio pirata assonnato", "tipo": "umano", "effetto": "nessuno", "tono_hz": [90, 210]},
-  "anne": {"personaggio": "Anne, pirata ragazza", "tipo": "umano", "effetto": "nessuno", "tono_hz": [180, 380]},
-  "predone": {"personaggio": "piccolo predone", "tipo": "umano", "effetto": "nessuno", "tono_hz": [260, 480]},
-  "cavaliere": {"personaggio": "cavaliere", "tipo": "umano", "effetto": "nessuno", "tono_hz": [100, 270]},
-  "mako": {"personaggio": "Mako, sussurrante", "tipo": "umano", "effetto": "nessuno", "tono_hz": [55, 130]},
-  "soldato": {"personaggio": "soldato", "tipo": "umano", "effetto": "nessuno", "tono_hz": [90, 360]},
-  "robot": {"personaggio": "robot", "tipo": "macchina", "effetto": "robot-fase-zero", "tono_hz": [120, 140]},
-  "alieno": {"personaggio": "alieno squittente", "tipo": "alieno", "effetto": "nessuno", "tono_hz": [200, 460]},
-  "narratore": {"personaggio": "narratore allegro", "tipo": "umano", "effetto": "nessuno", "tono_hz": [220, 560]}
+  "capitano": {
+   "personaggio": "capitano pirata",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    60,
+    160
+   ],
+   "registro": "pirata"
+  },
+  "henry": {
+   "personaggio": "Henry, vecchio pirata assonnato",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    90,
+    210
+   ],
+   "registro": "pirata"
+  },
+  "anne": {
+   "personaggio": "Anne, pirata ragazza",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    180,
+    380
+   ],
+   "registro": "pirata"
+  },
+  "predone": {
+   "personaggio": "piccolo predone",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    260,
+    480
+   ],
+   "registro": "pirata"
+  },
+  "cavaliere": {
+   "personaggio": "cavaliere",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    100,
+    270
+   ]
+  },
+  "mako": {
+   "personaggio": "Mako, sussurrante",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    55,
+    130
+   ],
+   "registro": "pirata"
+  },
+  "soldato": {
+   "personaggio": "soldato",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    90,
+    360
+   ]
+  },
+  "robot": {
+   "personaggio": "robot",
+   "tipo": "macchina",
+   "effetto": "robot-fase-zero",
+   "tono_hz": [
+    120,
+    140
+   ]
+  },
+  "alieno": {
+   "personaggio": "alieno squittente",
+   "tipo": "alieno",
+   "effetto": "nessuno",
+   "tono_hz": [
+    200,
+    460
+   ]
+  },
+  "narratore": {
+   "personaggio": "narratore allegro",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    220,
+    560
+   ]
+  }
  }
 }
