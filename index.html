@@ -90,6 +90,12 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 #menu .lv{display:flex;gap:18px}
 #continua{display:flex;align-items:center;gap:26px;padding:14px 46px;background:#FFC300;border:6px solid #1b1b1b;border-radius:26px;box-shadow:0 8px 0 #1b1b1b;cursor:pointer;animation:luce 1.6s ease-in-out infinite}
 #continua.forte{animation:forte .8s ease-in-out infinite}
+#dacapo{display:flex;align-items:center;gap:14px;margin-top:18px;padding:8px 28px;background:#F4F5E4;border:5px solid #1b1b1b;border-radius:22px;box-shadow:0 6px 0 #1b1b1b;cursor:pointer;font:900 34px "Segoe UI";color:#1b1b1b}
+#conferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(27,27,27,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;z-index:50}
+#conferma .q{font:900 56px "Segoe UI";color:#FFC300;text-align:center}
+#conferma .bb{display:flex;gap:60px}
+#conferma .bb div{width:260px;padding:20px 0;border:6px solid #1b1b1b;border-radius:26px;box-shadow:0 8px 0 #1b1b1b;font:900 64px "Segoe UI";text-align:center;cursor:pointer;color:#1b1b1b}
+#conferma .si{background:#E5484D;color:#fff}#conferma .no{background:#FFC300}
 #continua .t{font:900 54px "Segoe UI";color:#1b1b1b}
 #continua .n{width:96px;height:96px;border-radius:50%;background:#fff;border:6px solid #1b1b1b;font:900 56px/84px "Segoe UI";text-align:center;color:#1b1b1b}
 #menu .lv div{width:104px;height:104px;border-radius:50%;border:6px solid #1b1b1b;font:900 50px/92px "Segoe UI";text-align:center;color:#fff;cursor:pointer;box-shadow:0 7px 0 #1b1b1b;position:relative}
@@ -101,6 +107,21 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 .grigio{position:absolute;inset:0;backdrop-filter:grayscale(1) contrast(1.1);opacity:0;transition:opacity .4s}
 .coriandolo{position:absolute;width:16px;height:10px;border:2px solid #1b1b1b}
 </style>
+<script>/*account*//* Account unico Giochi Computer Junior (Valerio 8/12/2026): ogni gioco salva i suoi avanzamenti col nome del bambino attivo.
+   Strada A: salvataggio sul computer (localStorage, stessa origine valerioquatrano.github.io). Nessun database, nessuna email.
+   Questo pezzo va IN CIMA a ogni gioco (inline, prima degli altri script): il gioco continua a chiamare localStorage come prima. */
+(function(){
+  var CHIAVI=/^(bn-partita|bn-fatti|computer-fatti|ponti-fatti)$/;   // aggiungere qui le chiavi dei nuovi giochi
+  var A=null;try{A=localStorage.getItem('ej-attivo')}catch(e){}
+  if(!A)return;                                                     // nessun account scelto: il gioco funziona come prima (ospite)
+  var g=Storage.prototype.getItem,s=Storage.prototype.setItem,r=Storage.prototype.removeItem;
+  function m(k){return CHIAVI.test(k)?k+'@'+A:k}
+  Storage.prototype.getItem=function(k){return g.call(this,this===localStorage?m(k):k)};
+  Storage.prototype.setItem=function(k,v){return s.call(this,this===localStorage?m(k):k,v)};
+  Storage.prototype.removeItem=function(k){return r.call(this,this===localStorage?m(k):k)};
+  window.EJ={attivo:A,chiavi:CHIAVI};
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body><div id="s"><div id="fx"></div><div id="ui">
 <div id="hud"></div>
@@ -1371,10 +1392,15 @@ async function vittoria(){stato='anim';cancellaPartita();salvaFatto(liv);const f
 async function sconfitta(){stato='anim';cancellaPartita();const f=await lampo();const pr=scena('SCONFITTA');f();await pr;metti(quadroLargo());stato='perso';const b=el('btn giallo acceso','↻',[1090,670],UI,'width:150px;height:110px;font-size:64px');b.id='avanti';b.onpointerdown=()=>{audio();b.remove();iniziaLivello(liv)}}
 
 // ---------- menu dei livelli ----------
+function chiediDaCapo(){const c=document.createElement('div');c.id='conferma';c.innerHTML='<div class="q">Cancello tutti i livelli?</div><div class="bb"><div class="no">NO</div><div class="si">SÌ</div></div>';
+  c.querySelector('.no').onpointerdown=()=>{audio();SND.clic();c.remove()};
+  c.querySelector('.si').onpointerdown=()=>{audio();SND.clic();try{localStorage.removeItem('bn-partita');localStorage.removeItem('bn-fatti')}catch(e){}c.remove();$('menu')?.remove();menu()};
+  UI.appendChild(c)}
 function menu(){stato='menu';modo='';PAN.style.display='none';togliEtichette();$('hud').innerHTML='';const sv=leggiPartita(),f=fatti(),pross=sv?-1:(LIV.map((_,k)=>k).slice(1).find(n=>!f.includes(n))||1);
   const m=el('','',[0,0],UI);m.id='menu';m.style.left=m.style.top='';m.innerHTML='<h1>'+IC.ancora+' Battaglia navale '+IC.bandiera+'</h1><div class="lv"></div>';
   const lv=m.querySelector('.lv');for(let n=1;n<LIV.length;n++){const d=document.createElement('div');d.textContent=n;d.style.background=n==pross?'#FFC300':'#3BA3E8';if(n==pross)d.style.color='#1b1b1b';if(f.includes(n))d.classList.add('fatto');if(n==pross)d.classList.add('prossimo');d.onpointerdown=()=>{audio();SND.clic();iniziaLivello(n)};lv.appendChild(d)}
   if(sv){const c=document.createElement('div');c.id='continua';c.innerHTML=`<span class="t">CONTINUA</span><span class="n">${sv.liv}</span><svg width="64" height="64" viewBox="0 0 64 64"><path d="M14 8L54 32L14 56Z" fill="#1b1b1b" stroke="#1b1b1b" stroke-width="6" stroke-linejoin="round"/></svg>`;c.onpointerdown=()=>{audio();SND.clic();iniziaLivello(sv.liv,sv)};m.insertBefore(c,lv)}
+  if(sv||f.length){const d=document.createElement('div');d.id='dacapo';d.innerHTML='<svg width="44" height="44" viewBox="0 0 44 44"><path d="M36 22A14 14 0 1 1 28 9.5" fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round"/><path d="M24 2L36 11L23 17Z" fill="#1b1b1b"/></svg>DA CAPO';d.onpointerdown=()=>{audio();SND.clic();chiediDaCapo()};m.appendChild(d)}
   setTimeout(()=>{(lv.querySelector('.prossimo')||$('continua'))?.classList.add('forte')},20000/SPEED)}
 let naviMenu=[],pappEl=null;
 function sfondoMenu(){naviMenu.forEach(togli);naviMenu=[];applicaScenario('baia');dim={pz:0,pd:6*C,mz:6*C+12,larg:6*C/2};faiDeco('baia',dim);luceSu(0,10);
