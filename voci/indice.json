@@ -10,7 +10,15 @@
 "Per mille balene!": "e-79b75a5fbc.mp3",
 "Preso! Che mira da capitano!": "e-46e848cd06.mp3",
 "Ahia! Ci hanno colpiti!": "e-c4a3c88d9c.mp3",
-"Spento!": "e-f9b7e1644c.mp3"
+"Spento!": "e-f9b7e1644c.mp3",
+"Bah! Hai la mira di un granchio!": "e-dbf4b26bfb.mp3",
+"Ehm… palla in arrivo!": "e-72c3ba786b.mp3",
+"Il mio cappello! Aiuto!": "e-db1db5bfe5.mp3",
+"Largo, largo! Fuoco!": "e-1f25a960a3.mp3",
+"Palla in arrivo!": "e-c4e57d9d90.mp3",
+"Per mille balene, mi hanno preso!": "e-84a8746cdc.mp3",
+"Tutti in acqua! Che freddo!": "e-e9978ba154.mp3",
+"Non ci hai presi, bifolco!": "e-e07097d096.mp3"
 },
 "anne": {
 "Ehi, mi fai ridere!": "e-67140b3876.mp3",
@@ -20,7 +28,14 @@
 "Preso, preso!": "e-c75cd3be0f.mp3",
 "Ih ih ih! Acqua!": "e-513d89e4eb.mp3",
 "Ih ih! Centro perfetto!": "e-9a5e08b07c.mp3",
-"Ih ih! Splash!": "e-fa15fc967b.mp3"
+"Ih ih! Splash!": "e-fa15fc967b.mp3",
+"Attenti, che parte!": "e-4bfae6f7bd.mp3",
+"Ih ih ih! Che solletico di cannone!": "e-9e694224d1.mp3",
+"Ih ih! Ahia, mi hanno preso!": "e-3dc1e83c2d.mp3",
+"Ih ih! Che bel bagnetto!": "e-eed6784358.mp3",
+"Ih ih! Palla in arrivo!": "e-9daea68f5f.mp3",
+"Ih ih! Provaci di nuovo!": "e-976eb76617.mp3",
+"Ih ih! Quelli sono pesci, non pirati!": "e-b570438d50.mp3"
 },
 "henry": {
 "Mmm… ai miei tempi…": "e-8af085ec84.mp3",
@@ -29,7 +44,14 @@
 "Mmm… lasciami dormire, ragazzo…": "e-a3ee29f0af.mp3",
 "Mmm… non male, non male.": "e-1046138d1a.mp3",
 "Mmm… pazienza.": "e-15ee2a41a4.mp3",
-"Ronf… eh? Chi è?": "e-ed794466c5.mp3"
+"Ronf… eh? Chi è?": "e-ed794466c5.mp3",
+"Ai miei tempi le palle di cannone erano più piccole!": "e-039917f8f4.mp3",
+"Che relax… quasi quasi mi prendo una vacanza.": "e-0c9de77b3a.mp3",
+"Mmm… ahi! Mi hanno preso!": "e-31b32b8cc1.mp3",
+"Mmm… che bagno, aiuto!": "e-46acbec029.mp3",
+"Trovati un altro lavoro!": "e-858b24a6ff.mp3",
+"Hai sbagliato mare, ragazzo!": "e-42924342cf.mp3",
+"Mancato, ragazzo.": "e-c1a346d866.mp3"
 },
 "predone": {
 "Che bel ponte lucido!": "e-3b89f9030a.mp3",
@@ -38,7 +60,19 @@
 "Evviva! L'ho visto io!": "e-2622f427f8.mp3",
 "Hurrà! Preso!": "e-b1e8ab99df.mp3",
 "Ops, mi è scappato!": "e-ab3ffe6f29.mp3",
-"Pulisco, pulisco!": "e-28577ed62b.mp3"
+"Pulisco, pulisco!": "e-28577ed62b.mp3",
+"Aiuto! Mi hanno preso!": "e-f54e032e58.mp3",
+"Aiuto, affondiamo! Glub glub!": "e-c95a2d152b.mp3",
+"Aveva ragione mio padre, ero più tagliato per l'ippica!": "e-27a8edc144.mp3",
+"Era meglio se facevo l'avvocato!": "e-05dbe39c18.mp3",
+"Forse hai bisogno di un paio di occhiali!": "e-648e980f37.mp3",
+"Occhio, arriva la palla!": "e-b9e933d9df.mp3",
+"Provaci di nuovo!": "e-0c2ddb2e66.mp3",
+"Uuh, che botto in arrivo!": "e-76a74d0f22.mp3",
+"Hai mirato ai pesci! Che fai, stai pescando?": "e-a7ea82233d.mp3",
+"Non ci hai presi, bifolco!": "e-1d381b56f7.mp3",
+"Ops! Ho starnutito!": "e-4aa67365ea.mp3",
+"Stai pescando o stai sparando?": "e-852b8039c7.mp3"
 },
 "cavaliere": {
 "Che sfortuna, che sfortuna!": "e-6eb8caf2b5.mp3",
@@ -48,7 +82,16 @@
 "Mancato mancato, che peccato!": "e-1dfcc0a7ec.mp3",
 "Onore al mare!": "e-39fef1fc94.mp3",
 "Per l'onore, colpito!": "e-fc46108385.mp3",
-"Salve, salve, salve!": "e-fff971113f.mp3"
+"Salve, salve, salve!": "e-fff971113f.mp3",
+"Era meglio se facevo il pasticciere!": "e-e471e65e16.mp3",
+"Mancato, mancato! Evviva!": "e-e4f0741748.mp3",
+"Oh mio Dio, questa vita non fa per me, mi prendo una vacanza!": "e-50747a6a96.mp3",
+"Per l'onore! Ahi ahi ahi!": "e-87e66fce70.mp3",
+"Si va a fondo! Aiuto!": "e-df10af9a24.mp3",
+"Un altro errore e ti mandano a lavare il ponte!": "e-ecc3fbdcd4.mp3",
+"Attenzione, palla in arrivo!": "e-c5534d1b64.mp3",
+"Hai mirato ai pesci, bravo!": "e-997872b18d.mp3",
+"Palla in arrivo! Tutti giù!": "e-4537417bc7.mp3"
 },
 "mako": {
 "Shhh… acqua.": "e-51630efc54.mp3",
@@ -81,7 +124,17 @@
 "Un!": "e-ac2dcba783.mp3",
 "Un-due!": "e-bdfde465c8.mp3",
 "Un-due! Colpito!": "e-c67a447f94.mp3",
-"Un-due! Un-due!": "e-45d9cfc647.mp3"
+"Un-due! Un-due!": "e-45d9cfc647.mp3",
+"Aiuto, sergente! Mi hanno preso!": "e-5da42e12c7.mp3",
+"Brr, che freddo qui sotto!": "e-3e4e0af4fb.mp3",
+"Era meglio se facevo il gelataio!": "e-7197fe3e01.mp3",
+"Hai bisogno di un paio di occhiali!": "e-c3081f34a4.mp3",
+"Il sottomarino va giù! Aiuto!": "e-749e3d091f.mp3",
+"Provaci di nuovo, soldato!": "e-4e16e68850.mp3",
+"Questa vita non fa per me, vado alle Hawaii!": "e-ece3d1df27.mp3",
+"Ahi, che male! Mamma!": "e-e1e6faf575.mp3",
+"Mancato, sergente!": "e-dd6fafde26.mp3",
+"Stai pescando sul ghiaccio?": "e-54a40bfac8.mp3"
 },
 "robot": {
 "Bip bop bip!": "e-b2d87f72c5.mp3",
@@ -99,7 +152,18 @@
 "Razzi accesi!": "e-f3880055e0.mp3",
 "Riparato! Bip!": "e-aea2efecfd.mp3",
 "Testa a trottola!": "e-522dc0092a.mp3",
-"Testa che gira! Bip!": "e-646253a831.mp3"
+"Testa che gira! Bip!": "e-646253a831.mp3",
+"Bip bop! Bersaglio!": "e-37356d0959.mp3",
+"Bip! Errore! Aiuto, aiuto!": "e-1d81b82c6e.mp3",
+"Bip! Mi prendo una vacanza in garage!": "e-8fdc43000d.mp3",
+"Bip! Ti serve un aggiornamento!": "e-17d7c01b78.mp3",
+"Bzzz! Aiuto! Mi hanno preso!": "e-ff839085d0.mp3",
+"Bzzz… affondo… aiuto!": "e-1a3a329e05.mp3",
+"Era meglio se facevo il frullatore!": "e-052e4828ca.mp3",
+"Provaci di nuovo, umano!": "e-e0c11efb25.mp3",
+"Bip bop!": "e-3a974881f6.mp3",
+"Bip! Mancato!": "e-08990f1775.mp3",
+"Hai mirato al nulla, umano!": "e-43998723d3.mp3"
 },
 "alieno": {
 "Glip glop, ciao!": "e-27b9429fc5.mp3",
@@ -114,7 +178,19 @@
 "Ooooh, che botto!": "e-0b2334f436.mp3",
 "Ooooh, la luna!": "e-c841c51c5d.mp3",
 "Pfff! Per poco!": "e-c975b9d847.mp3",
-"Riaccese! Glip!": "e-d04e022a24.mp3"
+"Riaccese! Glip!": "e-d04e022a24.mp3",
+"Era meglio se restavo su Marte!": "e-bca8609297.mp3",
+"Glip glop, bersaglio!": "e-30b587a4c0.mp3",
+"Glip! Aiuto! Mi hanno preso!": "e-6a2c67fe48.mp3",
+"Glip! Cadiamo! Aiuto!": "e-31646085bb.mp3",
+"Glip! Forse ti servono gli occhiali!": "e-4209c60838.mp3",
+"Glip! Mi prendo una vacanza sulla luna!": "e-b0438a0a2d.mp3",
+"Glop! Mi hanno beccato!": "e-d75557ed18.mp3",
+"Glop! Non mi hai preso!": "e-ec33cae267.mp3",
+"Pfff! Mi gonfio!": "e-a7360dcf61.mp3",
+"Provaci di nuovo, terrestre!": "e-b848b4f050.mp3",
+"Hai mirato alla luna, terrestre!": "e-27bc45c833.mp3",
+"Non mi hai preso!": "e-d4c357f83f.mp3"
 },
 "narratore": {
 "Acqua!": "e-e6d8cae67f.mp3",
