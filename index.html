@@ -249,9 +249,9 @@ const mondoDi=(x,y)=>x<0?(y<0?'notte':'ghiaccio'):(y<0?'vulcano':'baia');
 // ogni livello aggiunge un mondo: navi [tipo, mondo]
 const LIV=[null,
  {x:[0,5],y:[0,5],pir:[['G','baia'],['P','baia'],['P2','baia']],spara:true,zero:true,sc:'baia'},
- {x:[-4,3],y:[0,5],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P','ghiaccio'],['P2','ghiaccio']],mie:['G','P','P2','P'],ogni:2,spara:true,sc:'baia'},
- {x:[0,5],y:[-4,3],pir:[['G','baia'],['P','baia'],['G','vulcano'],['P','vulcano'],['P2','vulcano']],mie:['G','P','P2','P'],ogni:2,spara:true,sc:'baia'},
- {x:[-4,3],y:[-4,3],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P2','ghiaccio'],['G','vulcano'],['P','vulcano'],['G','notte'],['P2','notte']],mie:['G','G','P','P','P2','P2'],ogni:2,spara:true,sc:'baia'},
+ {x:[-4,4],y:[0,5],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P','ghiaccio'],['P2','ghiaccio']],mie:['G','P','P2','P'],ogni:2,spara:true,sc:'baia'},
+ {x:[0,5],y:[-4,4],pir:[['G','baia'],['P','baia'],['G','vulcano'],['P','vulcano'],['P2','vulcano']],mie:['G','P','P2','P'],ogni:2,spara:true,sc:'baia'},
+ {x:[-4,4],y:[-4,4],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P2','ghiaccio'],['G','vulcano'],['P','vulcano'],['G','notte'],['P2','notte']],mie:['G','G','P','P','P2','P2'],ogni:2,spara:true,sc:'baia'},
 ];
 const COLLIV=['','#3BA3E8','#E0794A','#33508f','#6f8ea8'];
 
@@ -391,7 +391,12 @@ function texMondo(m,cx,cy,vero=true){const pc=110;return tex((g,w,h)=>{const R=(
  },cx*pc,cy*pc)}
 function zoneMondi(B,vero=true){const ms=new Set(LV.pir.map(p=>p[1]));if(ms.size<2)return;
   for(const [m,M] of Object.entries(MONDI)){const xs=[],ys=[];for(let x=B.xr[0];x<=B.xr[1];x++)for(let y=B.yr[0];y<=B.yr[1];y++)if(mondoDi(x,y)==m){xs.push(x);ys.push(y)}if(!xs.length)continue;
-    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=(x1-x0+1)*C,h=(y1-y0+1)*C,a=B.pos(x0,y0),b=B.pos(x1,y1),px=(a.x+b.x)/2-B.cx,pz=(a.z+b.z)/2-B.cz;
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),a=B.pos(x0,y0),b=B.pos(x1,y1);
+    // il confine fra due mondi passa SULL'ASSE (al centro della colonna/riga 0), non a metà strada fra due caselle: una sola linea, mai due (Valerio 8/12/2026)
+    let xa=a.x-C/2,xb=b.x+C/2,zb=a.z+C/2,za=b.z-C/2;
+    if(B.xr[0]<0){if(x1==-1)xb+=C/2;if(x0==0)xa+=C/2}
+    if(B.yr[0]<0){if(y1==-1)za-=C/2;if(y0==0)zb-=C/2}
+    const w=xb-xa,h=zb-za,px=(xa+xb)/2-B.cx,pz=(za+zb)/2-B.cz;
     const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texMondo(m,x1-x0+1,y1-y0+1,vero),transparent:true,depthWrite:false}));pl.rotation.x=-P2;pl.position.set(px,.03,pz);pl.renderOrder=1;B.g.add(pl);
     if(vero&&m!='baia'){const sl=new THREE.Mesh(new THREE.BoxGeometry(w,.34,h),new THREE.MeshToonMaterial({color:SLAB[m],gradientMap:grad}));sl.position.set(px,-.15,pz);sl.receiveShadow=true;B.g.add(sl)}
     }}
