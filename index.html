@@ -172,8 +172,7 @@ const SND={
  raggio:()=>osc('sine',200,1200,1.2,.12),
 };
 SND.passo=()=>rumore(.07,.22,'lowpass',700);SND.applauso=()=>{for(let i=0;i<16;i++)rumore(.09,.22,'bandpass',1800+(i*397)%1500,i*.07)};
-SND.verso=n=>({pappagallo:()=>{osc('sawtooth',900,1500,.1,.12);osc('sawtooth',1500,700,.14,.12,.12);osc('sawtooth',900,1500,.1,.12,.3)},gabbiano:()=>{osc('sawtooth',1800,1100,.35,.1);osc('sawtooth',1500,1000,.3,.1,.4)},paperella:()=>SND.qua(),pesce:()=>SND.blub(),
-  pinguino:()=>{osc('square',300,260,.3,.1);osc('square',320,280,.3,.1,.35)},lucertola:()=>{rumore(.5,.25,'highpass',3500);SND.plop()},blob:()=>{osc('sine',200,500,.15,.2);osc('sine',500,180,.25,.2,.15)}})[n]?.();
+SND.verso=n=>({pappagallo:()=>{osc('sawtooth',900,1500,.1,.12);osc('sawtooth',1500,700,.14,.12,.12);osc('sawtooth',900,1500,.1,.12,.3)},gabbiano:()=>{osc('sawtooth',1800,1100,.35,.1);osc('sawtooth',1500,1000,.3,.1,.4)},paperella:()=>SND.qua(),pesce:()=>SND.blub()})[n]?.();
 SND.neve=()=>{rumore(.35,.25,'highpass',2500);osc('sine',900,400,.2,.05)};SND.pfff=()=>rumore(.5,.3,'bandpass',900);SND.plop=()=>osc('sine',150,500,.12,.25);
 // Voci originali ElevenLabs (utente 8/12/2026: "metti le voci originali"): file registrati in voci/, mai la voce del browser; frase senza file = personaggio zitto, resta il fumetto.
 let INDICE={};fetch('voci/indice.json').then(r=>r.json()).then(j=>INDICE=j).catch(()=>{});let audioVoce=null;
@@ -242,6 +241,7 @@ function paintTerreno(g,w,h,m){const R=(a,b)=>a+Math.random()*(b-a);
     g.lineCap='round';for(const [vert,pos] of[[0,R(80,200)],[0,R(300,440)],[1,R(100,420)]]){const tr=(c,lw,sb)=>{g.strokeStyle=c;g.lineWidth=lw;g.shadowColor='#FF9A30';g.shadowBlur=sb;g.beginPath();if(vert){g.moveTo(pos,0);g.bezierCurveTo(pos+60,h*.3,pos-60,h*.7,pos,h)}else{g.moveTo(0,pos);g.bezierCurveTo(w*.3,pos+60,w*.7,pos-60,w,pos)}g.stroke()};tr('#FF5A1A',22,22);tr('#FFC53A',8,0)}g.shadowBlur=0}
   if(m=='notte'){g.fillStyle='#51378A';g.fillRect(0,0,w,h);for(let k=0;k<7;k++){const r=R(30,55),x=R(r+4,w-r-4),y=R(r+4,h-r-4);g.fillStyle='#2F1F66';g.beginPath();g.ellipse(x,y,r,r*.7,0,0,6.28);g.fill();g.strokeStyle='#9C80E0';g.lineWidth=5;g.stroke();g.fillStyle='#6A4DB0';g.beginPath();g.ellipse(x,y-r*.15,r*.55,r*.3,0,0,6.28);g.fill()}
     for(let k=0;k<30;k++){g.shadowColor='#7FFFE0';g.shadowBlur=12;g.fillStyle=k%2?'#7FFFE0':'#FF8AE6';g.beginPath();g.arc(R(8,w-8),R(8,h-8),R(3,7),0,6.28);g.fill()}g.shadowBlur=0}}
+const TXT_MANC={baia:'SPLASH!',ghiaccio:'FFFUMP!',vulcano:'PSSSST!',notte:'PUFF!'}, TXT_MANC2={baia:'PLUF!',ghiaccio:'FUMP!',vulcano:'PSST!',notte:'PUFF!'};
 const TXT_GIU={ghiaccio:'CRRRAC!',vulcano:'GLUP GLUP!',notte:'FLOP FLOP!'};
 const colSpr=()=>({ghiaccio:0xE3F4FF,vulcano:0xC9C9C9,notte:0xC9A0FF})[mondoScena]||0xffffff;
 const MONDI={baia:{chi:'pirati',col:0xFFE27A,ico:null},ghiaccio:{chi:'marines',col:0xBFE6FF,ico:null},vulcano:{chi:'robot',col:0xFF9A6A,ico:null},notte:{chi:'alieni',col:0x3c3c8a,ico:null}};
@@ -347,12 +347,21 @@ function libere(B,n,altre,staccate){for(const c of celle(n)){if(c.i<0||c.j<0||c.
 // Marines = motovedette grigie, robot = barche a elica di metallo con l'antenna (Kenney Watercraft, stesso stile dei pirati), alieni = disco volante
 const NAVI_MONDO={baia:{G:'ship-pirate-large',P:'ship-pirate-small',P2:'ship-pirate-medium'},ghiaccio:{G:'boat-tow-a',P:'boat-tug-b',P2:'boat-tug-b'},vulcano:{G:'boat-tug-a',P:'boat-fan',P2:'boat-fan'},notte:{G:'ufo',P:'ufo',P2:'ufo'}};
 const TINTA_MONDO={ghiaccio:0xAEB8A6,vulcano:0xC9D3DC};
+// mondo del ghiaccio: sottomarini emersi in un mare ghiacciato, con i soldati sul ponte (Valerio 8/12/2026: «un sottomarino emerso con dei soldati, non dei soldati con una casetta»)
+function sottomarino(g,t,L){const col={G:0x56708A,P:0x7A8F9E,P2:0x4A6076}[t]||0x56708A,r=t=='G'?.85:.7,len=L*.78,tx={G:.5,P:.15,P2:0}[t]||0,top=.15+r,B=(w,h,d,c,x,y,z,o={})=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,g,o);
+  g.userData.deck=top;
+  add(new THREE.CylinderGeometry(r,r,len,20),col,0,.15,0,g).rotation.z=P2;
+  for(const e of[-1,1]){const q=add(new THREE.SphereGeometry(r,16,12),col,e*len/2,.15,0,g);q.scale.x=e>0?1.15:.85}
+  B(len*.8,.06,r*.9,0x3d4e5e,0,top-.02,0);
+  B(.95,.8,.55,0x3f566b,tx,top+.4,0);B(.5,.18,.1,0xFFE27A,tx+.05,top+.55,.3,{line:false});
+  add(new THREE.CylinderGeometry(.05,.05,.8,8),0x333333,tx-.2,top+1.1,0,g,{line:false});B(.28,.12,.12,0x333333,tx-.08,top+1.5,0,{line:false});
+  for(const x of t=='G'?[-1.4,-.4,1.2]:[-.7,.7])for(const z of[-1,1])add(new THREE.SphereGeometry(.12,8,6),0xFFE27A,x,.2,z*r*.97,g,{line:false});
+  B(.12,.8,.6,col,-len/2-.05,top-.2,0);for(const z of[-1,1])B(.5,.1,.9,col,-len/2+.1,.1,z*.5);
+  add(new THREE.CylinderGeometry(.5,.5,.12,14),0xF4FBFF,len*.32,top-.02,0,g,{line:false}); // neve sul ponte
+}
 function bersaglio(m,t,L,par=S){const g=grp(0,0,0,par),B=(w,h,d,c,x,y,z,o={})=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,g,o),Cy=(r1,r2,h,c,x,y,z,o={})=>add(new THREE.CylinderGeometry(r1,r2,h,18),c,x,y,z,g,o);
   g.userData={fisso:true,lung:L,deck:.05,bersaglio:m+t};
-  if(m=='ghiaccio'){
-    if(t=='G'){B(L*.72,1.5,2.1,0xB9783F,0,.75,0);const r=add(new THREE.ConeGeometry(1,1.2,4),0xFFFFFF,0,2.1,0,g);r.scale.set(L*.4,1,1.25);B(.55,.95,.12,0x5a3a1c,0,.5,1.08,{line:false});B(.5,.5,.12,0xFFE27A,-1,1,1.08,{line:false});B(.4,.8,.4,0x8a8a8a,1,2.2,-.4)}
-    if(t=='P'){const s=add(new THREE.SphereGeometry(1.1,24,12,0,6.29,0,P2),0xF4FBFF,0,0,0,g);s.scale.set(L*.4,1,1);Cy(.5,.5,.8,0x233a58,L*.14,.35,.9,{line:false}).rotation.x=P2}
-    if(t=='P2'){B(L*.6,.5,1.1,0xB5651D,0,.55,0);for(const z of[-.55,.55]){B(L*.82,.12,.14,0x7a4a1a,0,.14,z);add(new THREE.ConeGeometry(.14,.5,6),0x7a4a1a,L*.41,.3,z,g).rotation.z=-P2}B(.7,.5,.7,0xC9A15A,-.4,1.05,0);B(.5,.4,.5,0xE8C26B,.5,1,.1)}}
+  if(m=='ghiaccio')sottomarino(g,t,L);
   if(m=='vulcano'){
     if(t=='G'){B(L*.78,.4,1.9,0x6c7480,0,.2,0);Cy(.85,.95,1.7,0x9aa3ad,0,1.25,0);const c=add(new THREE.SphereGeometry(.5,14,10),new THREE.MeshBasicMaterial({color:0xFF8A1A}),0,2.4,0,g,{line:false});ogni.push(()=>{if(c.parent)c.scale.setScalar(.9+Math.abs(Math.sin(ora/300))*.35)});Cy(.05,.05,1,0x555555,.7,2.4,0,{line:false});B(.9,.5,.6,0x4b535d,-1.4,.65,.4)}
     if(t=='P'){B(L*.6,.6,1.1,0x8B94A0,0,.75,0);for(const z of[-.7,.7])B(L*.74,.45,.3,0x3a3f48,0,.3,z);add(new THREE.SphereGeometry(.5,14,10),0xB7C0CB,0,1.2,0,g);Cy(.1,.1,1.1,0x444a52,.8,1.25,0,{line:false}).rotation.z=P2;add(new THREE.SphereGeometry(.12,8,6),0xFF3030,.3,1.3,.4,g,{line:false});Cy(.04,.04,.7,0x555555,-.2,1.9,0,{line:false})}
@@ -476,10 +485,19 @@ ogni.push(()=>{if(!parlano.length)return;const F=FX.getBoundingClientRect(),occ=
     const tocca=(xx,tt)=>tt<6||tt+h>F.height-6||xx-w/2<6||xx+w/2>F.width-6||occ.some(o=>xx-w/2<o.r+10&&xx+w/2>o.l-10&&tt<o.b+10&&tt+h>o.t-10);if(tocca(x,t)){const x0=x,t0=t,cand=[];occ.forEach(o=>cand.push([x0,o.t-h-12],[x0,o.b+12],[o.l-w/2-12,t0],[o.r+w/2+12,t0],[o.l-w/2-12,o.t-h/2],[o.r+w/2+12,o.t-h/2]));
       const best=cand.filter(c=>!tocca(c[0],c[1])).map(c=>[c,Math.abs(c[0]-x0)*.8+Math.abs(c[1]-t0)+(c[1]>t0+h?260:0)]).sort((a,b)=>a[1]-b[1])[0];if(best)[x,t]=best[0];else t=Math.max(6,t0)}
     occ.push({l:x-w/2,t,r:x+w/2,b:t+h});b.e.style.left=x+'px';b.e.style.top=(t+h)+'px'}});
-function spruzzo(x,z,s=1,y=0,par=palco){const g=grp(x,y,z,par);extraMondo(x,z,s,par);versoAnimali();for(let i=0;i<7;i++){const a=i/7*6.28;const c=add(new THREE.ConeGeometry(.28*s,(1.3+(i%3)*.4)*s,10),colSpr(),Math.cos(a)*.45*s,.6*s,Math.sin(a)*.45*s,g,{k:1.12});c.rotation.z=Math.cos(a)*.4;c.rotation.x=-Math.sin(a)*.4}
+// effetto del colpo mancato SOLO dove c'è acqua; negli altri mondi ognuno il suo: neve, scintille di lava, polvere di stelle (Valerio 8/12/2026: «perché fa splash?»)
+function effettoMondo(g,s){const m=mondoScena,R=(a,b)=>a+rnd()*(b-a),BM=c=>new THREE.MeshBasicMaterial({color:c});
+  if(m=='ghiaccio'){for(let i=0;i<8;i++){const a=i/8*6.28;add(new THREE.SphereGeometry(.22*s,8,6),0xF4FBFF,Math.cos(a)*.55*s,(.3+(i%3)*.25)*s,Math.sin(a)*.55*s,g,{k:1.12})}
+    for(let i=0;i<5;i++){const a=i/5*6.28+.3,c=add(new THREE.ConeGeometry(.14*s,.95*s,5),0xBFE6FF,Math.cos(a)*.4*s,.5*s,Math.sin(a)*.4*s,g,{k:1.12});c.rotation.z=Math.cos(a)*.5;c.rotation.x=-Math.sin(a)*.5}}
+  if(m=='vulcano'){for(let i=0;i<8;i++){const a=i/8*6.28;add(new THREE.SphereGeometry(.12*s,6,4),BM(i%2?0xFFB040:0xFF7A1A),Math.cos(a)*.6*s,(.4+(i%3)*.3)*s,Math.sin(a)*.6*s,g,{line:false})}
+    for(let i=0;i<3;i++)add(new THREE.SphereGeometry((.3+i*.08)*s,10,8),0x4b535d,(i-1)*.25*s,(1.1+i*.35)*s,0,g,{k:1.1})}
+  if(m=='notte'){for(let i=0;i<5;i++){const a=i/5*6.28;stella(Math.cos(a)*.6*s,(.5+(i%2)*.5)*s,Math.sin(a)*.6*s,.26*s,g)}
+    for(let i=0;i<4;i++){const a=i/4*6.28+.6;add(new THREE.SphereGeometry(.2*s,8,6),0xC9A0FF,Math.cos(a)*.8*s,.3*s,Math.sin(a)*.8*s,g,{k:1.12})}}
+  g.scale.set(1,.01,1);anim(300,k=>g.scale.y=Math.max(.01,eBack(k))).then(()=>anim(600,k=>{g.scale.y=Math.max(.01,1-k);g.scale.x=g.scale.z=1+k*.4},eIn)).then(()=>togli(g));return g}
+function spruzzo(x,z,s=1,y=0,par=palco){const g=grp(x,y,z,par);extraMondo(x,z,s,par);versoAnimali();if(mondoScena&&mondoScena!='baia')return effettoMondo(g,s);for(let i=0;i<7;i++){const a=i/7*6.28;const c=add(new THREE.ConeGeometry(.28*s,(1.3+(i%3)*.4)*s,10),colSpr(),Math.cos(a)*.45*s,.6*s,Math.sin(a)*.45*s,g,{k:1.12});c.rotation.z=Math.cos(a)*.4;c.rotation.x=-Math.sin(a)*.4}
   for(let i=0;i<6;i++){const a=i/6*6.28+.5;add(new THREE.SphereGeometry(.13*s,8,6),colSpr(),Math.cos(a)*.7*s,(1.4+(i%2)*.5)*s,Math.sin(a)*.7*s,g,{k:1.15})}const t=add(new THREE.TorusGeometry(.95*s,.16*s,8,24),colSpr(),0,.05,0,g);t.rotation.x=P2;
   g.scale.set(1,.01,1);anim(300,k=>g.scale.y=Math.max(.01,eBack(k))).then(()=>anim(600,k=>{g.scale.y=Math.max(.01,1-k);g.scale.x=g.scale.z=1+k*.4},eIn)).then(()=>togli(g));return g}
-function cerchio(x,z,s=1,par=palco){const t=add(new THREE.TorusGeometry(.8*s,.12*s,8,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}),x,.05,z,par,{line:false});t.rotation.x=P2;anim(900,k=>{t.scale.setScalar(.4+k);t.material.opacity=1-k}).then(()=>togli(t));return t}
+function cerchio(x,z,s=1,par=palco){if(mondoScena&&mondoScena!='baia')return null; /* l'onda sull'acqua c'è solo dove c'è acqua */ const t=add(new THREE.TorusGeometry(.8*s,.12*s,8,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}),x,.05,z,par,{line:false});t.rotation.x=P2;anim(900,k=>{t.scale.setScalar(.4+k);t.material.opacity=1-k}).then(()=>togli(t));return t}
 function esplosione(x,y,z,s=1,par=palco){versoAnimali();const g=grp(x,y,z,par);const cols=[0xFFC300,0xFF8A00,0xFF5A1F,0xFFF07A];for(let i=0;i<9;i++){const a=i/9*6.28;add(new THREE.SphereGeometry((.45+.2*(i%3))*s,14,10),cols[i%4],Math.cos(a)*.7*s,Math.sin(a*2)*.3*s+.2,Math.sin(a)*.7*s,g,{k:1.1})}
   add(new THREE.SphereGeometry(.75*s,16,12),0xFFF4B0,0,.3*s,0,g,{k:1.08});g.scale.setScalar(.1);anim(250,k=>g.scale.setScalar(.1+eBack(k)*.9)).then(()=>anim(500,k=>g.scale.setScalar(Math.max(.01,1-k*.95)),eIn)).then(()=>togli(g));return g}
 function fumo(x,y,z,n=5,s=1,par=palco){const g=grp(x,y,z,par);for(let i=0;i<n;i++)add(new THREE.SphereGeometry((.3+i*.06)*s,10,8),0x777777,-.3*s+i*.25*s,i*.4*s,-.2*s,g,{k:1.1});anim(1400,k=>{g.position.y=y+k*1.5;g.scale.setScalar(1-k*.5)}).then(()=>togli(g));return g}
@@ -524,10 +542,10 @@ function dondola(o,a=.06,v=1){if(o.userData&&o.userData.fisso)return;const r0=o.
 
 // ---------- i mezzi e gli effetti dei mondi nuovi ----------
 // posti sul ponte scoperto [dx,dz,dy] misurati con i raggi sulla barca vera: mai sotto il tetto della cabina (8/12/2026: equipaggio nascosto nelle motovedette)
-const NW={ghiaccio:{G:[5.2,[[-1.1,2.1],[.3,2.3],[1.5,2.1]]],P:[4,[[-.8,2.2],[.6,2.2]]],P2:[3.6,[[-.9,1.6],[.7,1.6]]]},
+const NW={ghiaccio:{G:[5.2,[[-1.6,0,1],[-.8,0,1],[1.7,0,1]]],P:[4,[[-.95,0,.85],[.95,0,.85]]],P2:[3.6,[[-.8,0,.85],[.8,0,.85]]]},
   vulcano:{G:[5,[[-.8,2.2],[.7,2.2]]],P:[3.8,[[-.9,1.7],[.6,1.7]]],P2:[3.8,[[-.9,1.5],[.5,1.5]]]}};
 function naveW(m,t,x=0,z=0,o={}){if(m=='notte')return ufo(x,z,o.l||4.4);
-  const [l,po]=NW[m][t]||NW[m].G;const n=bersaglio(m,t,o.l??l,palco);n.position.set(x,0,z);n.userData.nome=m+t;n.userData.posti=po.map(q=>[q[0],q[1],.05]);return n}
+  const [l,po]=NW[m][t]||NW[m].G;const n=bersaglio(m,t,o.l??l,palco);n.position.set(x,0,z);n.userData.nome=m+t;n.userData.posti=po.map(q=>[q[0],q[1],q[2]??.05]);return n}
 function equip(n,chi){const L=n.userData.lung||4,dy=n.userData.deck??1,nn=chi.length,po=n.userData.posti;return chi.map((c,k)=>{const q=po&&po[k];const p=q?P_(c,n.position.x+q[0],n.position.y+q[2],n.position.z+q[1],{alt:1.25,ry:.3}):P_(c,n.position.x+(k-(nn-1)/2)*Math.min(1.05,L/(nn+1)),n.position.y+dy,n.position.z+.2,{alt:1.25,ry:.3});
   if(n.userData.ufo)n.attach(p);p.userData.y0f=p.position.y;return p})}
 function antenna(n){n.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(n);const g=grp(0,0,0,n);g.position.set(0,b.max.y-n.getWorldPosition(new THREE.Vector3()).y,0);
@@ -593,7 +611,7 @@ const SCENE={
   const b=palla(.2,8,.1);await muovi(b,b.position,v3(.2,1.05,.1),500,eIn);SND.pop();fumo(.2,1.3,.1,4,.7);pow('TOC!',v3(1.5,3,0));await attendi(500);
   b.material=b.material.clone();anim(700,k=>b.material.color.setRGB(.16+k*.84,.16+k*.38,.16));posa(a,'HitReact',{loop:false});await attendi(500);
   posa(a,'Jump',{loop:false});SND.boing();pow('SCOTTA!',v3(2.5,4.5,0),6);await muovi(a,a.position,v3(-.6,3.6,.4),400,eOut);fumo(-.6,3.4,.4,3,.6);await attendi(250);
-  posa(a,'Death',{loop:false});await arco(a,a.position,v3(3,-.35,1.8),1.5,700,{spin:-2});spruzzo(3,1.8,.45);SND.splash();pow('SPLASH!',v3(5,3.5,1),-4);a.rotation.z=0;posa(a,'Wave');
+  posa(a,'Death',{loop:false});await arco(a,a.position,v3(3,-.35,1.8),1.5,700,{spin:-2});spruzzo(3,1.8,.45);SND.splash();pow(TXT_MANC[mondoScena]||'SPLASH!',v3(5,3.5,1),-4);a.rotation.z=0;posa(a,'Wave');
   const s=salvagente(3,2.5,1.8,1.1);await muovi(s,s.position,v3(3,.1,1.8),400,eIn);dondola(a,.1,2);await attendi(1100)},
  async GC1(t,cr){vicino(2.4,0,1.8,1.8);const n=naveG(-.5,0);dondola(n);const c=P_(cr[0],.6,1.25,.4,{alt:1.6});
   SND.boom();esplosione(-1.2,1.6,.3,.9);pow('BOOM!',v3(-3,5,0));posa(c,'HitReact',{loop:false});await attendi(700);
@@ -688,7 +706,7 @@ const SCENE={
   ps.forEach(p=>posa(p,'Wave'));bub('Ciao ciao!',ps[1],1.6);dondola(sc,.1,2);SND.ok();await attendi(1500)},
  // ---- mancato ----
  async MA(){vicino(0,0,1,1);const n=naveP('P',-1.5,-1.5);dondola(n);const a=P_('mako',-.6,1.05,-1.1),b=P_('anne',-2.8,1.05,-1.2);
-  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(2.5,0,1.2),4,900);togli(pl);SND.splash();spruzzo(2.5,1.2,1);pow('SPLASH!',v3(4.5,4.5,1));
+  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(2.5,0,1.2),4,900);togli(pl);SND.splash();spruzzo(2.5,1.2,1);pow(TXT_MANC[mondoScena]||'SPLASH!',v3(4.5,4.5,1));
   const f=pesce(2.4,0,1.2,1);await arco(f,f.position,v3(4.6,0,1.2),3,900,{spin:-3});togli(f);cerchio(4.6,1.2,.6);await crepapelle([a,b],2300,['MANCATO!','Ih ih ih!'])},
  async MB(){vicino(0,0,1,1);const n=naveP('P2',-1.5,-1.5);dondola(n);const a=P_('henry',-.6,1.05,-1.1),b=P_('anne',-2.8,1.05,-1.2);
   const pl=palla(-5,.4,1.4);pow('PLIC PLIC PLOC',v3(3,3,1.4),-4);for(const x of[-2.5,0,2,3.6,4.8]){cerchio(x,1.4,.5);SND.tic();await arco(pl,pl.position,v3(x,.15,1.4),1.1-(x+3)*.1,330)}
@@ -699,7 +717,7 @@ const SCENE={
 
  // ---- altri mancati (Valerio 8/12/2026: «Le animazioni sono sempre le stesse»): ogni volta un modo diverso di mancare, finale sempre coi pirati che ridono ----
  async MD(){vicino(0,0,1,1.2);const n=naveG(-1,-1.5);dondola(n,.03);const c=P_('capitano',-2.4,1.25,-1.1,{alt:1.6}),h=P_('henry',-.7,1.25,-1.2),a=P_('anne',.8,1.25,-1.2);
-  const pl=palla(9,1.5,3);SND.fiuu();pow('FIUUU',v3(6,5,2));await arco(pl,pl.position,v3(5.4,0,2.2),2,800);togli(pl);SND.splash();spruzzo(5.4,2.2,.9);pow('PLUF!',v3(6.8,3.6,2),6);await attendi(400);
+  const pl=palla(9,1.5,3);SND.fiuu();pow('FIUUU',v3(6,5,2));await arco(pl,pl.position,v3(5.4,0,2.2),2,800);togli(pl);SND.splash();spruzzo(5.4,2.2,.9);pow(TXT_MANC2[mondoScena]||'PLUF!',v3(6.8,3.6,2),6);await attendi(400);
   const pg=c.userData.pappa,w=pg?pg.getWorldPosition(new THREE.Vector3()):pp(-2.4,3,-1.1);if(pg)pg.visible=false;const q=pappagallo(w.x-SX,w.y,w.z-SZ);SND.qua();
   await anim(1500,k=>{const a2=k*Math.PI*2.4;q.position.set(1.4+Math.cos(a2)*2.2,3.6+Math.sin(k*Math.PI)*.8,.2+Math.sin(a2)*1.2);q.rotation.y=-a2});bub('Troppo corto!',q,.6);SND.qua();parla('Troppo corto!');
   await attendi(900);FX.innerHTML='';parlano.length=0;await arco(q,q.position,v3(w.x-SX,w.y,w.z-SZ),1,500);togli(q);if(pg)pg.visible=true;
@@ -709,7 +727,7 @@ const SCENE={
   await attendi(500);[a,b].forEach(p=>posa(p,'Duck'));pow('GIÙ LA TESTA!',[640,110],0,'#fff');await vola;togli(pl);SND.splash();spruzzo(-6.5,-3.4,1);cerchio(-6.5,-3.4,.8);
   await attendi(500);[a,b].forEach(p=>posa(p,'Fermo'));bub('Troppo alto!',a,1.6);await attendi(800);await crepapelle([a,b],2300,['Troppo alto!','Ah ah ah!'])},
  async MF(){vicino(0,0,1,1);const n=naveP('P',-1.5,-1.5);dondola(n);const a=P_('anne',-.4,1.05,-1.1),b=P_('mako',-2.7,1.05,-1.2);
-  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(.9,0,.6),4,850);togli(pl);SND.splash();spruzzo(.9,.6,1.5);pow('SPLASH!',v3(3.2,4.6,1));await attendi(250);
+  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(.9,0,.6),4,850);togli(pl);SND.splash();spruzzo(.9,.6,1.5);pow(TXT_MANC[mondoScena]||'SPLASH!',v3(3.2,4.6,1));await attendi(250);
   posa(a,'Spaventato',{loop:false});const go=[];for(let k=0;k<16;k++)go.push(add(new THREE.SphereGeometry(.11,8,6),0x8fd0ff,-.4+(rnd()-.5)*1.1,3.4+rnd()*1.4,-1.1+(rnd()-.5)*.8,palco,{k:1.2}));
   await Promise.all(go.map((g,k)=>attendi(k*40).then(()=>muovi(g,g.position,v3(g.position.x,1.3,g.position.z),500,eIn)).then(()=>togli(g))));
   bub('Brrr!',a,1.5);const r0=a.rotation.y;await anim(700,k=>a.rotation.y=r0+Math.sin(k*30)*.25*(1-k));await attendi(300);
@@ -719,7 +737,7 @@ const SCENE={
   posa(h,'Spaventato',{loop:false});stelle(h,1.4);await attendi(500);bub('Per un pelo!',h,1.5);await attendi(900);
   await crepapelle([c,h],2300,['Mancato di un pelo!','Ih ih ih!'])},
  async MH(){vicino(0,0,1,1);const n=naveP('P2',-1.5,-1.5);dondola(n);const a=P_('mako',-.6,1.05,-1.1),b=P_('anne',-2.8,1.05,-1.2);
-  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(2.6,0,1.2),4,850);togli(pl);SND.splash();spruzzo(2.6,1.2,1);pow('SPLASH!',v3(4.6,4.4,1));await attendi(700);
+  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(2.6,0,1.2),4,850);togli(pl);SND.splash();spruzzo(2.6,1.2,1);pow(TXT_MANC[mondoScena]||'SPLASH!',v3(4.6,4.4,1));await attendi(700);
   const ch=N_('chest',2.6,-1.2,1.2,.9,{ry:-.4});SND.boing();pow('BLOP!',v3(4.4,3,1),6);await muovi(ch,ch.position,v3(2.6,-.05,1.2),500,eBack);dondola(ch,.12,2);await attendi(400);
   posa(a,'Saluto');bub('Un tesoro!',a,1.6);await attendi(600);SND.pop();await arco(ch,ch.position,v3(-1.7,1.05,-.9),2,650,{spin:.4});ch.rotation.z=0;SND.ok();stelle(ch,1);await attendi(400);
   await crepapelle([a,b],2300,['Grazie del regalo!','Ah ah ah!'])},
@@ -895,7 +913,7 @@ function extraMondo(x,z,s,par){const m=mondoScena;if(m=='baia'||!par)return;
   if(m=='notte'){const st=stella(x,.8,z,.4*s,par);anim(1300,k=>{st.position.y=.8+k*2.2;st.rotation.y=k*8;st.scale.setScalar(Math.max(.05,1-k*.6))}).then(()=>togli(st))}
   if(m=='vulcano'){const b=add(new THREE.SphereGeometry(.4*s,12,8),new THREE.MeshBasicMaterial({color:0xFF7A1A}),x,.2,z,par,{line:false});anim(700,k=>b.scale.setScalar(1+eOut(k)*1.8)).then(()=>{for(let q=0;q<5;q++){const d=add(new THREE.SphereGeometry(.12*s,6,4),new THREE.MeshBasicMaterial({color:0xFFB040}),x,.4,z,par,{line:false});const a=q/5*6.28;arco(d,d.position,v3(x+Math.cos(a)*1.4*s,.1,z+Math.sin(a)*1.4*s),1.2,500).then(()=>togli(d))}togli(b)})}}
 function decorScena(m){const R=(a,b)=>a+rnd()*(b-a),g=grp(0,0,0,palco),Cn=(r,h,c,x,y,z,seg=8)=>add(new THREE.ConeGeometry(r,h,seg),c,x,y,z,g);
-  if(m=='ghiaccio'){for(let k=0;k<7;k++){const x=-12+k*4+R(-1,1),z=R(-17,-10),h=R(2.6,4);Cn(1.1,h,0x2F6B4F,x,h/2+.2,z);Cn(.75,h*.45,0xFFFFFF,x,h*.88+.2,z)}
+  if(m=='ghiaccio'){for(let k=0;k<7;k++){const x=-12+k*4+R(-1,1),z=R(-17,-10),h=R(2.6,4),r=R(1.3,2.3);Cn(r,h,0xE3F4FF,x,h/2-.1,z,5);Cn(r*.55,h*.6,0xBFE0F5,x+r*.6,h*.3,z+.6,5)}
     for(let k=0;k<4;k++){const r=R(1.5,2.5),sp=add(new THREE.SphereGeometry(r,16,8,0,6.29,0,P2),0xF4FBFF,R(-14,14),0,R(-9,-6.5),g);sp.scale.y=.5}
     for(let k=0;k<4;k++){const h=R(2,3.5);Cn(.6,h,0xBFE6FF,-8+k*5+R(-1,1),h/2,R(-6,-4.5),5)}
     const pu=grp(8.5,0,-3.5,g);for(const [r,y] of[[.8,.8],[.55,1.9],[.38,2.65]])add(new THREE.SphereGeometry(r,14,10),0xFFFFFF,0,y,0,pu);add(new THREE.ConeGeometry(.09,.5,6),0xFF8A00,.3,2.65,.25,pu).rotation.z=-P2;add(new THREE.CylinderGeometry(.3,.3,.35,10),0x222222,0,3.1,0,pu)}
@@ -908,7 +926,7 @@ function decorScena(m){const R=(a,b)=>a+rnd()*(b-a),g=grp(0,0,0,palco),Cn=(r,h,c
     for(let k=0;k<7;k++){const h=R(1.6,3.4),o=add(new THREE.OctahedronGeometry(.8),k%2?0x7FFFE0:0xFF8AE6,-12+k*4+R(-1,1),h*.7,R(-14,-6),g);o.scale.set(1,h/1.4,1)}
     for(const [x,z] of[[8,-4],[-9,-6],[2,-9]]){const t=add(new THREE.TorusGeometry(2,.25,8,24),0x9C80E0,x,.05,z,g);t.rotation.x=P2}
     for(let k=0;k<50;k++){const q=add(new THREE.SphereGeometry(.14,6,4),new THREE.MeshBasicMaterial({color:0xffffff}),R(-28,28),R(7,22),-32,g,{line:false});ogni.push(()=>{if(q.parent)q.scale.setScalar(.6+Math.abs(Math.sin(ora/500+k))*.7)})}}
-  animaliMondo(m,g);return g}
+  return g}
 function ambiente(m){const R=(a,b)=>a+rnd()*(b-a),col={ghiaccio:0xFFFFFF,vulcano:0xFFB040,notte:0xE0B8FF}[m],ps=[];
   for(let k=0;k<(m=='ghiaccio'?70:40);k++){const q=add(new THREE.SphereGeometry(m=='ghiaccio'?.09:.07,6,4),new THREE.MeshBasicMaterial({color:col}),R(-13,13),R(0,9),R(-9,7),palco,{line:false});q.userData.v=.5+rnd();q.userData.k=k;ps.push(q)}
   ogni.push(dt=>{for(const q of ps){if(!q.parent)continue;const v=q.userData.v;
@@ -958,12 +976,12 @@ const ANIM=[];let ultimoVerso=-9999;
 function registra(o,nome,frase){ANIM.push({o,nome,frase});o.userData.animale=nome;return o}
 function versoAnimale(a){SND.verso(a.nome);if(!a.o.parent)return;bub(a.frase,a.o,1.3);const y0=a.o.position.y;anim(380,k=>a.o.position.y=y0+Math.sin(k*Math.PI)*.5).then(()=>{a.o.position.y=y0})}
 function versoAnimali(){if(!palco||!ANIM.length||ora-ultimoVerso<1800)return;ultimoVerso=ora;ANIM.filter(a=>a.o.parent).slice(0,2).forEach((a,k)=>dopo(k*350,()=>versoAnimale(a)))}
-function animaliMondo(m,g){const B=(w,h,d,c,x,y,z,par)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,par),S_=(r,c,x,y,z,par,sc=[1,1,1])=>{const q=add(new THREE.SphereGeometry(r,14,10),c,x,y,z,par);q.scale.set(...sc);return q};
-  let a=null;
-  if(m=='ghiaccio'){a=grp(-5,0,-2.6,g);S_(.7,0x1b1b1b,0,.95,0,a,[.9,1.2,.75]);S_(.5,0xffffff,0,.85,.3,a,[.8,1.1,.5]);S_(.38,0x1b1b1b,0,1.95,0,a);add(new THREE.ConeGeometry(.1,.3,6),0xFF8A00,0,1.9,.4,a).rotation.x=P2;for(const e of[-1,1]){S_(.06,0xffffff,e*.15,2.02,.3,a);B(.5,.08,.35,0xFF8A00,e*.25,.05,.15,a);B(.12,.7,.3,0x1b1b1b,e*.7,1,0,a).rotation.z=e*.3}registra(a,'pinguino','Onk onk!')}
-  if(m=='vulcano'){a=grp(5,0,-3,g);S_(.5,0xFF6A1A,0,.3,0,a,[2,.55,.9]);S_(.35,0xFF8A2A,1.1,.38,0,a,[1,.8,.9]);add(new THREE.ConeGeometry(.25,1.2,6),0xFF6A1A,-1.4,.2,0,a).rotation.z=P2;for(const e of[-1,1]){S_(.07,0x1b1b1b,1.3,.55,e*.2,a);B(.1,.3,.1,0xCC4A10,e*.5+.2,.12,e*.4,a);B(.1,.3,.1,0xCC4A10,e*.5-.7,.12,e*.4,a)}registra(a,'lucertola','Sssss!')}
-  if(m=='notte'){a=grp(-6,0,-3,g);S_(.9,0x7CE06A,0,.7,0,a,[1,.8,1]);for(const e of[-1,1]){S_(.2,0xffffff,e*.3,1,.6,a);S_(.1,0x1b1b1b,e*.3,1,.78,a);B(.05,.5,.05,0x7CE06A,e*.25,1.7,0,a)}for(const e of[-1,1])S_(.1,0xFF8AE6,e*.25,2,0,a);registra(a,'blob','Glorp glorp!')}
-  if(a){const f=ANIM.length,y0=a.position.y;ogni.push(()=>{if(a.parent)a.position.y=y0+Math.abs(Math.sin(ora/450+f))*.12})}}
+
+
+
+
+
+
 // musica di sottofondo per mondo: ogni mondo il suo tema e il suo rumore di ambiente
 const MUS={m:null,t:0,k:0,timer:null,muto:false};
 const NOTE=n=>440*Math.pow(2,(n-69)/12);
@@ -1014,14 +1032,14 @@ const frase=k=>FR[k][variaDa('fr'+k,FR[k])];
  alieno:{clic:['Glop glop! Ciao!','Glip! Che cosa sei?'],colpisce:['Glip glop, bersaglio!','Luci! Luci! Glip!'],manca:['Glop… sbadato!','Pfff! Per poco!'],colpito:['Ooooh, che botto!','Glip! Ahi ahi!']}};
  for(const c in E)for(const t in E[c])FRASI[c][t]=[FRASI[c][t],...E[c][t]]}
 // animali che passano ogni tanto, con la scritta e il loro verso
-const PASSANTI=[{n:'rana',f:'Gra gra!',s:"<ellipse cx='50' cy='52' rx='34' ry='22' fill='#5CC84A' stroke='#1b1b1b' stroke-width='4'/><circle cx='34' cy='28' r='11' fill='#fff' stroke='#1b1b1b' stroke-width='4'/><circle cx='66' cy='28' r='11' fill='#fff' stroke='#1b1b1b' stroke-width='4'/><circle cx='36' cy='29' r='4' fill='#1b1b1b'/><circle cx='64' cy='29' r='4' fill='#1b1b1b'/><path d='M32 56Q50 70 68 56' fill='none' stroke='#1b1b1b' stroke-width='4' stroke-linecap='round'/>"},{n:'paperella',f:'Qua qua!',s:"<ellipse cx='44' cy='54' rx='34' ry='22' fill='#FFD21F' stroke='#1b1b1b' stroke-width='4'/><circle cx='72' cy='30' r='15' fill='#FFD21F' stroke='#1b1b1b' stroke-width='4'/><ellipse cx='90' cy='34' rx='9' ry='5' fill='#FF8A00' stroke='#1b1b1b' stroke-width='3'/><circle cx='75' cy='27' r='3' fill='#1b1b1b'/>"},{n:'pinguino',f:'Onk onk!',s:"<ellipse cx='50' cy='46' rx='26' ry='34' fill='#1b1b1b'/><ellipse cx='50' cy='52' rx='15' ry='24' fill='#fff'/><circle cx='42' cy='24' r='5' fill='#fff'/><circle cx='58' cy='24' r='5' fill='#fff'/><circle cx='43' cy='25' r='2' fill='#1b1b1b'/><circle cx='57' cy='25' r='2' fill='#1b1b1b'/><path d='M44 32L56 32L50 40Z' fill='#FF8A00'/><ellipse cx='38' cy='80' rx='11' ry='4' fill='#FF8A00'/><ellipse cx='62' cy='80' rx='11' ry='4' fill='#FF8A00'/>"},{n:'pappagallo',f:'Cra cra!',s:"<ellipse cx='46' cy='52' rx='22' ry='30' fill='#E8453C' stroke='#1b1b1b' stroke-width='4'/><path d='M30 50Q10 60 24 80' fill='#3AA655' stroke='#1b1b1b' stroke-width='4'/><circle cx='50' cy='22' r='15' fill='#3AA655' stroke='#1b1b1b' stroke-width='4'/><path d='M62 18Q80 20 70 34Q66 28 62 28Z' fill='#FFC300' stroke='#1b1b1b' stroke-width='3'/><circle cx='52' cy='19' r='3' fill='#1b1b1b'/>"},{n:'tartaruga',f:'Piano piano…',s:"<path d='M14 62Q14 26 52 26Q90 26 90 62Z' fill='#6BA84A' stroke='#1b1b1b' stroke-width='4'/><path d='M34 62Q34 36 52 36Q70 36 70 62M52 28V62' fill='none' stroke='#1b1b1b' stroke-width='3'/><circle cx='98' cy='52' r='10' fill='#9ED06E' stroke='#1b1b1b' stroke-width='4'/><circle cx='101' cy='50' r='2.5' fill='#1b1b1b'/><rect x='26' y='62' width='12' height='12' rx='4' fill='#9ED06E' stroke='#1b1b1b' stroke-width='3'/><rect x='66' y='62' width='12' height='12' rx='4' fill='#9ED06E' stroke='#1b1b1b' stroke-width='3'/>"},{n:'pesce',f:'Glu glu!',s:"<ellipse cx='46' cy='42' rx='32' ry='20' fill='#FF8A3D' stroke='#1b1b1b' stroke-width='4'/><path d='M76 42L98 24L98 60Z' fill='#FF8A3D' stroke='#1b1b1b' stroke-width='4' stroke-linejoin='round'/><circle cx='30' cy='36' r='5' fill='#fff' stroke='#1b1b1b' stroke-width='3'/><circle cx='29' cy='36' r='2' fill='#1b1b1b'/><path d='M24 50Q32 56 40 50' fill='none' stroke='#1b1b1b' stroke-width='3' stroke-linecap='round'/>"}];
-function passaAnimale(){audio();const a=PASSANTI[variaDa('passante',PASSANTI)],d=Math.random()<.5,y=500+Math.random()*180;SND.verso(a.n);parla(a.f);
-  const w=el('passante',`<svg width="130" height="104" viewBox="0 0 110 90">${a.s}</svg><div style="font:800 28px/1.1 system-ui,sans-serif;background:#fff;color:#1b1b1b;border:4px solid #1b1b1b;border-radius:16px;padding:4px 12px;margin-top:2px">${a.f}</div>`,[d?-140:1280,y],UI,'position:absolute;z-index:35;text-align:center;pointer-events:none;transition:left 4.5s linear');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{w.style.left=(d?1300:-160)+'px'}));
-  let k=0;const sal=setInterval(()=>{if(!w.parentNode){clearInterval(sal);return}k++;w.style.marginTop=(k%2?-26:0)+'px';if(k%3==0)SND.passo()},320);setTimeout(()=>{clearInterval(sal);w.remove()},4700);return a.n}
-window.passaAnimale=passaAnimale;Object.assign(window,{SND,FR,frase,F,audio,FRASI,PASSANTI});
+
+
+
+
+
+Object.assign(window,{SND,FR,frase,F,audio,FRASI});
 let ultimoGesto=Date.now();addEventListener('pointerdown',()=>ultimoGesto=Date.now(),true);
-setInterval(()=>{if(document.hidden||!window.G||!['piazza','mira'].includes(G.stato))return;const fermo=Date.now()-ultimoGesto;if(fermo>9000&&Math.random()<.5){ultimoGesto=Date.now()-3000;SND.attesa();parla(frase('attesa'))}else if(Math.random()<.18)passaAnimale()},8000);
+setInterval(()=>{if(document.hidden||!window.G||!['piazza','mira'].includes(G.stato))return;const fermo=Date.now()-ultimoGesto;if(fermo>9000&&Math.random()<.5){ultimoGesto=Date.now()-3000;SND.attesa();parla(frase('attesa'))}},8000); // nessun animale che passa: non c'entrano con la battaglia navale (Valerio 8/12/2026)
 const GRUPPI_BAIA={PC:['PC1','PC2','PC4'],PA:['PA1','PA2','PA3','PA4','PA5'],GC:['GC1','GC2','GC3','GC4'],GA:['GA1','GA2','GA3','GA4'],M:['MA','MB','MC','MD','ME','MF','MG','MH'],K:['KB','KT','KC','KD']};
 // sacchetto per gruppo: escono tutte le scene del gruppo prima di ripeterne una, e mai la stessa due volte di fila (Valerio 8/12/2026: «Le animazioni sono sempre le stesse»)
 const SACCHI={},GRUPPI={baia:GRUPPI_BAIA,
@@ -1038,6 +1056,7 @@ async function scena(nome,...arg){mondoScena=MS()[nome]||'baia';if(audioVoce)aud
   nuovoPalco();musica(mondoScena);if(mondoScena!='baia'){decorScena(mondoScena);ambiente(mondoScena)}G.scenaInCorso=nome;
   try{await SCENE[nome](...arg);await gagFinale(nome)}catch(e){console.error(e);window.errore=String(e.stack||e)}
   chiudiPalco();musica('baia');if(mondoScena!='baia')applicaScenario(LV?LV.sc:'baia');mondoScena='baia';G.scenaInCorso=null}
+G.scena=scena; // per le prove automatiche
 
 // ---------- partita ----------
 function piazzaPirati(){const val=n=>celle(n).map(c=>[c.i+LV.x[0],c.j+LV.y[0]]);
@@ -1217,7 +1236,7 @@ function ciclo(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;ora+=dt*1000;
 let fatto=0;await Promise.all(NOMI.map(n=>carica(n).then(()=>{fatto++;$('carb').style.width=(fatto/NOMI.length*100)+'%'})));
 $('car').remove();requestAnimationFrame(ciclo);
 // aiuti per le prove automatiche (browser muto)
-Object.assign(G,{vittoria:()=>vittoria(),relitti:()=>{pirati.forEach(n=>{if(!n.giu){n.giu=true;relitto(n)}})},inizia:iniziaLivello,casuale,via:()=>finePiazza(),scegli:(x,y)=>{scegli('x',x);scegli('y',y)},scegliAsse:(a,v)=>scegli(a,v),fuoco:()=>fuoco(),schermo:(x,y,b='P')=>scr((b=='P'?BP:BM).pos(x,y)),_molo:k=>scr(mie[k].g.position),scena:(n,...a)=>scena(n,...a),menu,
+Object.assign(G,{scena:(n,...a)=>scena(n,...a),vittoria:()=>vittoria(),relitti:()=>{pirati.forEach(n=>{if(!n.giu){n.giu=true;relitto(n)}})},inizia:iniziaLivello,casuale,via:()=>finePiazza(),scegli:(x,y)=>{scegli('x',x);scegli('y',y)},scegliAsse:(a,v)=>scegli(a,v),fuoco:()=>fuoco(),schermo:(x,y,b='P')=>scr((b=='P'?BP:BM).pos(x,y)),_molo:k=>scr(mie[k].g.position),scena:(n,...a)=>scena(n,...a),menu,
   attendiStato:s=>new Promise(r=>{const f=()=>stato==s?r():setTimeout(f,50);f()})});
 const lq=+(Q.get('livello')||0);
 if(lq>=1&&lq<LIV.length){iniziaLivello(lq)}else{sfondoMenu();menu()}
