@@ -44,7 +44,9 @@
 "Pronti al botto, ciurma? Tappatevi il naso!": "e-6055544bb4.mp3",
 "Si bagna il tesoro! Nooo!": "e-211377a919.mp3",
 "Si salvi chi può! Il tesoro per primo!": "e-bc3960b3ee.mp3",
-"Sparate, prima che mi venga il singhiozzo!": "e-84dbb11930.mp3"
+"Sparate, prima che mi venga il singhiozzo!": "e-84dbb11930.mp3",
+"Pronti, ciurma? Tre, due, boom!": "e-b5653874b1.mp3",
+"Mi è andata di traverso la zuppa!": "e-caa5c229a5.mp3"
 },
 "anne": {
 "Ih ih ih! Acqua!": "e-513d89e4eb.mp3",
@@ -93,7 +95,10 @@
 "Lo sapevo che fare il pirata non era per me!": "e-6efc52081e.mp3",
 "Mancato! Trovati un altro lavoro!": "e-b530f0f7dd.mp3",
 "Per un pelo!": "e-3130e28b6a.mp3",
-"Tappatevi le orecchie, ciurma!": "e-9855d14ef6.mp3"
+"Tappatevi le orecchie, ciurma!": "e-9855d14ef6.mp3",
+"Ih ih! Palla di cannone in arrivo!": "e-8d720db347.mp3",
+"Occhio al botto, ciurma!": "e-e166b5e549.mp3",
+"Ih ih! Bum bum in arrivo!": "e-963df4ade8.mp3"
 },
 "henry": {
 "Mmm… cinque minuti ancora…": "e-bde3890e48.mp3",
@@ -144,7 +149,6 @@
 "Arrr, hai la mira di un granchio cieco!": "e-7964978ee9.mp3",
 "Arrr, riprova, mozzo!": "e-1a396d3ed0.mp3",
 "Mille mari in tempesta, mi hanno preso!": "e-8b7bc631fe.mp3",
-"Non ci hai presi, marinaio d'acqua dolce!": "e-e42f8fe6ab.mp3",
 "Occhio, ciurma, arriva la palla!": "e-7133486330.mp3",
 "Per tutte le sirene, che botto, ciurma!": "e-b23e06ee89.mp3",
 "Uuh, che botto di cannone in arrivo!": "e-abe62bac77.mp3",
@@ -170,7 +174,9 @@
 "Lo sapevo che fare il pirata non era per me!": "e-fe5e15a94f.mp3",
 "Mancato! Trovati un altro lavoro!": "e-614fd7f232.mp3",
 "Occhio al botto, che mi tremano le scarpe!": "e-6a243352f5.mp3",
-"Splash! Che spreco di cannonate!": "e-3544771dc4.mp3"
+"Splash! Che spreco di cannonate!": "e-3544771dc4.mp3",
+"Arrr, tutti a bordo, ciurma!": "e-0c434b5904.mp3",
+"Ops! Ho starnutito, scusate!": "e-7d67cb419d.mp3"
 },
 "cavaliere": {
 "Che sfortuna, che sfortuna!": "e-6eb8caf2b5.mp3",
@@ -206,7 +212,9 @@
 "Mancato! Trovati un altro lavoro!": "e-7b821c1703.mp3",
 "Per l'onore, che botto in arrivo!": "e-2cbd38eac5.mp3",
 "Pronti all'impatto, tenetevi forte!": "e-a12333a70b.mp3",
-"Silenzio, parla il cannone!": "e-cb5a742bf9.mp3"
+"Silenzio, parla il cannone!": "e-cb5a742bf9.mp3",
+"Che armatura pesante, aiuto!": "e-9945698308.mp3",
+"L'armatura mi trascina giù!": "e-aa166d6177.mp3"
 },
 "mako": {
 "Shhh… acqua.": "e-51630efc54.mp3",
@@ -314,7 +322,10 @@
 "Bzzz… mi sto arrugginendo!": "e-600acfa508.mp3",
 "In nome di Turing, mi vendicherò!": "e-7e9cb0b901.mp3",
 "In nome di Turing, tornerò!": "e-77981fc0ea.mp3",
-"In nome di Turing, vi aggiornerò tutti!": "e-49c8065240.mp3"
+"In nome di Turing, vi aggiornerò tutti!": "e-49c8065240.mp3",
+"Bzzz… esplodo in mille viti!": "e-e8496a3a64.mp3",
+"Che risate, questi umani non sanno sparare!": "e-9692e46b32.mp3",
+"Cortocircuito! Mi sono fuso!": "e-440f029e23.mp3"
 },
 "alieno": {
 "Glip glop, ciao!": "e-27b9429fc5.mp3",
@@ -359,7 +370,11 @@
 "Glop! Sulla mia luna sparano meglio!": "e-01be14681c.mp3",
 "Per la stella di Orione, mi hai mancato per un pelo!": "e-90231cd291.mp3",
 "Se avessi saputo che i terrestri erano così aggressivi, me ne sarei rimasto su Marte!": "e-f714e9af18.mp3",
-"Sono pazzi questi terrestri!": "e-89234cff52.mp3"
+"Sono pazzi questi terrestri!": "e-89234cff52.mp3",
+"Glip! Cadiamo, che schianto!": "e-a68e3b7ed6.mp3",
+"Glop! Il mio disco volante fa le giravolte!": "e-354dd4fd6b.mp3",
+"Navicella a pezzi, che peccato!": "e-fca8ad6fc1.mp3",
+"Che bella risata aliena!": "e-00608f49b9.mp3"
 },
 "narratore": {
 "Acqua!": "e-e6d8cae67f.mp3",
