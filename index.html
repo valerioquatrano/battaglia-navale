@@ -480,7 +480,8 @@ const naveP=(tipo,x=0,z=0,o={})=>{const nome=tipo=='P2'?'ship-pirate-medium':'sh
 const mia=(tipo,x=0,z=0,o={})=>N_(TIPI[tipo].mio,x,o.y??-0.3,z,o.l??(tipo=='G'?5.6:4.2),{ry:P2,blu:true,...o});
 function pow(t,pos,rot=-8,col='#FFC300'){FX.querySelectorAll('.pow').forEach(e=>e.remove());const p=pos.isVector3?scr(pp(pos.x,pos.y,pos.z)):pos;const e=el('pow',t,[Math.min(Math.max(p[0],100+t.length*20),1180-t.length*20),Math.min(Math.max(p[1],80),720)],FX,`color:${col}`);
   anim(380,k=>e.style.transform=`translate(-50%,-50%) rotate(${rot}deg) scale(${eBack(k)})`).then(()=>attendi(900)).then(()=>anim(250,k=>e.style.opacity=1-k)).then(()=>e.remove());return e}
-function bub(t,o,dy=1.6){dire(t,o);for(let i=parlano.length-1;i>=0;i--)if(parlano[i].o===o){parlano[i].e.remove();parlano.splice(i,1)}const e=el('bub',t,[-500,-500]);parlano.push({e,o,dy});return e}
+// i personaggi dietro fanno solo la voce, senza fumetto: le scritte restano solo quelle grandi al centro, così non si coprono (Valerio 8/12/2026: «levi le scritte dei pirati dietro»)
+function bub(t,o,dy=1.6){dire(t,o);return document.createElement('div')}
 // fumetti mai uno sopra l'altro né sopra la scritta grande (8/12/2026: «Un-due!» copriva «Mancato, signore!»): se si toccano, il fumetto si sposta sopra o sotto
 ogni.push(()=>{if(!parlano.length)return;const F=FX.getBoundingClientRect(),occ=[];FX.querySelectorAll('.pow').forEach(e=>{const cx=parseFloat(e.style.left),cy=parseFloat(e.style.top),w=e.offsetWidth/2+10,h=e.offsetHeight/2+10;occ.push({l:cx-w,t:cy-h,r:cx+w,b:cy+h})});
   for(const b of parlano){if(b.o.isVector3)continue;const q=b.o.getWorldPosition(new THREE.Vector3()),[fx,fy]=scr(q),[,hy]=scr(q.clone().setY(q.y+1.2));occ.push({l:fx-34,t:hy-4,r:fx+34,b:fy})} // le teste di chi parla non si coprono (8/12/2026)
