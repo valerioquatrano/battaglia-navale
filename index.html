@@ -1061,6 +1061,13 @@ function pirataSollecita(){if(window._pir)return;window._pir=1;audio();const t=F
   setTimeout(()=>{f.style.opacity=1;parla(t,{id:'capitano',nome:'Capitan Barbagrossa',vol:1});window.pirataLog=(window.pirataLog||0)+1},900);
   setTimeout(()=>{f.style.opacity=0;w.style.left='1300px'},4600);setTimeout(()=>{w.remove();f.remove();window._pir=0},6000)}
 window.pirataSollecita=pirataSollecita;
+// nessuna scritta ne copre un'altra (Valerio 8/12/2026): precedenza 1) la frase del cannone al centro, 2) le scritte grandi (CRACK!, BOOM!…), 3) il resto; la meno importante si nasconde finché si toccano
+const PRIORITA_SCRITTA=e=>e===gridaEl?3:e.classList.contains('pow')?2:1;
+const evitaSovrapposte=()=>{const v=[...document.querySelectorAll('.bub,.pow,.pirata-fumetto')].filter(e=>e.isConnected&&e.textContent.trim()&&+getComputedStyle(e).opacity>.05);
+  v.forEach(e=>{if(e.dataset.coperta){e.style.visibility='';delete e.dataset.coperta}});
+  const R=v.map(e=>e.getBoundingClientRect());
+  for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const a=R[i],b=R[j];if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom){const pa=PRIORITA_SCRITTA(v[i]),pb=PRIORITA_SCRITTA(v[j]);const m=pa<pb?v[i]:pb<pa?v[j]:v[j];if(!m.dataset.coperta||true){m.dataset.coperta=1;m.style.visibility='hidden'}}}};
+(function giro(){evitaSovrapposte();requestAnimationFrame(giro)})();setInterval(evitaSovrapposte,40);new MutationObserver(evitaSovrapposte).observe(document.body,{childList:true,subtree:true});
 setInterval(()=>{if(document.hidden||!window.G||!['piazza','mira'].includes(G.stato))return;const fermo=Date.now()-ultimoGesto;if(fermo>9000&&Math.random()<.5){ultimoGesto=Date.now()-3000;nAtt++;if(nAtt>=2){nAtt=0;pirataSollecita()}else{SND.attesa();parla(frase('attesa'))}}},8000); // nessun animale che passa: non c'entrano con la battaglia navale (Valerio 8/12/2026)
 const GRUPPI_BAIA={PC:['PC1','PC2','PC4'],PA:['PA1','PA2','PA3','PA4','PA5'],GC:['GC1','GC2','GC3','GC4'],GA:['GA1','GA2','GA3','GA4'],M:['MA','MB','MC','MD','ME','MF','MG','MH'],K:['KB','KT','KC','KD']};
 // sacchetto per gruppo: escono tutte le scene del gruppo prima di ripeterne una, e mai la stessa due volte di fila (Valerio 8/12/2026: «Le animazioni sono sempre le stesse»)
