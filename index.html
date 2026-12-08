@@ -21,6 +21,8 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 .lab.x.sc::after{content:'X';background:#F08A24}.lab.y.sc::after{content:'Y';background:#2FA84F;left:-115%;top:50%;transform:translateY(-50%)}
 .asse.acceso{font-size:60px;-webkit-text-stroke:7px #1b1b1b;filter:drop-shadow(0 0 10px #FFE36B)}.asse.acceso.ax-x{color:#F08A24}.asse.acceso.ax-y{color:#2FA84F}
 .lab.brilla{animation:brl 1.1s ease-in-out infinite}
+.lab.esatto{animation:brl2 .7s ease-in-out infinite;z-index:30}
+@keyframes brl2{50%{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 4px 0 #1b1b1b,0 0 0 16px rgba(255,227,107,1)}}
 @keyframes brl{50%{box-shadow:0 4px 0 #1b1b1b,0 0 0 9px rgba(255,227,107,.9)}}
 .asse{position:absolute;transform:translate(-50%,-50%);font:900 34px "Segoe UI";color:#fff;-webkit-text-stroke:5px #1b1b1b;paint-order:stroke;pointer-events:none}
 #pan{position:absolute;left:880px;top:150px;width:370px;display:none;flex-direction:column;gap:16px;align-items:center}
@@ -148,8 +150,8 @@ function scala3(o,da,a,ms,ease=eOut){return anim(ms,t=>{const s=da+(a-da)*t;o.sc
 
 // ---------- suoni (sintetizzati, nessun file) ----------
 let PIT=1,AC=null;function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();if(typeof musica=='function')musica(MUS.m||'baia')}
-function osc(tipo,f0,f1,dur,vol=.25,t0=0){if(!AC)return;const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.setValueAtTime(f0*PIT,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1*PIT),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05)}
-function rumore(dur,vol=.4,filtro='lowpass',f=800,t0=0){if(!AC)return;const t=AC.currentTime+t0,n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const fi=AC.createBiquadFilter();fi.type=filtro;fi.frequency.value=f*PIT;const g=AC.createGain();g.gain.value=vol;s.connect(fi).connect(g).connect(AC.destination);s.start(t)}
+function osc(tipo,f0,f1,dur,vol=.25,t0=0){if(!AC||MUS.muto)return;const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.setValueAtTime(f0*PIT,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1*PIT),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05)}
+function rumore(dur,vol=.4,filtro='lowpass',f=800,t0=0){if(!AC||MUS.muto)return;const t=AC.currentTime+t0,n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const fi=AC.createBiquadFilter();fi.type=filtro;fi.frequency.value=f*PIT;const g=AC.createGain();g.gain.value=vol;s.connect(fi).connect(g).connect(AC.destination);s.start(t)}
 const SND={
  clic:()=>osc('triangle',660,880,.08,.15),
  fiuu:()=>osc('sine',1600,300,1.0,.12),
@@ -177,7 +179,7 @@ SND.neve=()=>{rumore(.35,.25,'highpass',2500);osc('sine',900,400,.2,.05)};SND.pf
 // Voci originali ElevenLabs (utente 8/12/2026: "metti le voci originali"): file registrati in voci/, mai la voce del browser; frase senza file = personaggio zitto, resta il fumetto.
 let INDICE={};fetch('voci/indice.json').then(r=>r.json()).then(j=>INDICE=j).catch(()=>{});
 let audioVoce=null,codaVoci=[];
-function avantiVoce(){if(!codaVoci.length)return;const x=codaVoci.shift();const fine=()=>{x.ok();avantiVoce()};try{audioVoce=new Audio('voci/'+x.f);audioVoce.volume=x.vol;audioVoce.onended=fine;audioVoce.onerror=fine;audioVoce.play().catch(fine)}catch(e){fine()}}
+function avantiVoce(){if(!codaVoci.length)return;const x=codaVoci.shift();const fine=()=>{x.ok();avantiVoce()};try{audioVoce=new Audio('voci/'+x.f);audioVoce.volume=MUS.muto?0:x.vol;audioVoce.onended=fine;audioVoce.onerror=fine;audioVoce.play().catch(fine)}catch(e){fine()}}
 // le voci non si tagliano mai: se una sta parlando, la nuova aspetta che finisca (al massimo 2 in coda: le più vecchie si perdono) (Valerio 8/12/2026: «le voci sono tutte spezzate»)
 function parla(t,v){const o=v||{id:'narratore'};(window.vociLog=window.vociLog||[]).push({t,id:o.id,nome:o.nome||'',p:0,r:0,ts:performance.now()});
   if(navigator.webdriver&&!window.PROVA_AUDIO)return Promise.resolve();const I=INDICE[o.id]||{};const f=I[t]||I[String(t).replace(/,/g,'…')]||Object.entries(I).find(([k])=>k.replace(/…/g,',')==t)?.[1];if(!f)return Promise.resolve();
@@ -400,7 +402,7 @@ function texMondo(m,cx,cy,vero=true){const pc=110;return tex((g,w,h)=>{const R=(
     for(let k=0;k<cx*cy;k++){const x=X(8),y=Y(8);g.shadowColor='#7FFFE0';g.shadowBlur=14;g.fillStyle=k%2?'#7FFFE0':'#FF8AE6';g.beginPath();g.arc(x,y,R(4,8),0,6.28);g.fill()}g.shadowBlur=0}
   g.restore();g.globalAlpha=1;
   if(m!='baia'&&vero){g.strokeStyle={ghiaccio:'#7FB4DA',vulcano:'#1c1210',notte:'#241552'}[m];g.lineWidth=pd*2;g.strokeRect(0,0,w,h)}
-  g.strokeStyle=m=='notte'?'rgba(0,0,0,.6)':'rgba(30,60,110,.55)';g.lineWidth=11;for(let k=0;k<=cx;k++){g.beginPath();g.moveTo(k*pc,0);g.lineTo(k*pc,h);g.stroke()}for(let k=0;k<=cy;k++){g.beginPath();g.moveTo(0,k*pc);g.lineTo(w,k*pc);g.stroke()}
+  g.strokeStyle=m=='notte'?'rgba(0,0,0,.6)':'rgba(30,60,110,.55)';g.lineWidth=11;/* niente righe proprie del mondo: la griglia bianca è l'unica, così non si sfasano di mezza casella (Valerio 8/12/2026) */
  },cx*pc,cy*pc)}
 function zoneMondi(B,vero=true){const ms=new Set(LV.pir.map(p=>p[1]));if(ms.size<2)return;
   for(const [m,M] of Object.entries(MONDI)){const xs=[],ys=[];for(let x=B.xr[0];x<=B.xr[1];x++)for(let y=B.yr[0];y<=B.yr[1];y++)if(mondoDi(x,y)==m){xs.push(x);ys.push(y)}if(!xs.length)continue;
@@ -447,10 +449,11 @@ function aggiornaPannello(){$('vx').textContent=sel.x==null?'':numTxt(sel.x);$('
   const pronto=modo=='mira'&&sel.x!=null&&sel.y!=null&&!colpiP.has(sel.x+','+sel.y);FU.classList.toggle('acceso',pronto);if(!pronto)FU.classList.remove('forte');FU.style.display=modo=='mira'?'flex':'none';
   const T=$('turni');T.innerHTML='';if(LV.spara&&modo=='mira'){T.innerHTML+=`<div class="pal"></div>`;T.innerHTML+='<span style="font-size:38px">'+IC.bandiera+'</span>'}
   aggiornaEtichette();resetLuce()}
-function resetLuce(){luceT=ora;etichette.forEach(e=>e.classList.remove('brilla'));FU.classList.remove('forte')}
+function resetLuce(){luceT=ora;etichette.forEach(e=>e.classList.remove('brilla','esatto'));FU.classList.remove('forte')}
 ogni.push(()=>{if(modo!='mira'&&modo!='leggi')return;const dt=(ora-luceT)*SPEED;
   if(FU.classList.contains('acceso')){if(dt>20000)FU.classList.add('forte');return}
-  if(dt>15000){const ax=sel.x==null?'x':sel.y==null?'y':null;if(ax)etichette.forEach(e=>{if(e.dataset.ax==ax)e.classList.add('brilla')})}});
+  // prima tutta la fila dei numeri da premere; se dopo altri 15 secondi non ha capito, SOLO il numero esatto (Valerio 8/12/2026)
+  if(dt>15000){const ax=sel.x==null?'x':sel.y==null?'y':null;if(ax){const esatto=dt>30000&&modo=='leggi'&&colpoP;etichette.forEach(e=>{if(e.dataset.ax!=ax)return;if(esatto){const g=+e.dataset.v==colpoP[ax];e.classList.toggle('brilla',false);e.classList.toggle('esatto',g)}else e.classList.add('brilla')})}}});
 function scegli(ax,v){if(modo!='mira'&&modo!='leggi')return;audio();SND.clic();sel[ax]=v;const B=modo=='mira'?BP:BM;
   mostraSel(B,sel.x,sel.y,{rosso:modo=='mira'&&sel.x!=null&&sel.y!=null&&colpiP.has(sel.x+','+sel.y)});aggiornaPannello();
   if(modo=='leggi'&&sel.x!=null&&sel.y!=null&&fineLettura)fineLettura()}
@@ -1007,7 +1010,7 @@ function musica(m){if(navigator.webdriver)return;
       const L=INDS[{baia:'onde',ghiaccio:'vento_ghiaccio',vulcano:'lava',notte:'notte'}[m]];if(L){audioAmb=new Audio('suoni/'+L[0]);audioAmb.loop=true;audioAmb.volume=MUS.muto?0:.16;audioAmb.play().catch(()=>{})}}catch(e){}return}
   if(MUS.m!==m){MUS.m=m;MUS.k=0;if(AC)MUS.t=AC.currentTime+.1}if(!MUS.timer)MUS.timer=setInterval(musicaTick,100)}
 {const bm=document.createElement('div');bm.innerHTML="<svg width='40' height='40' viewBox='0 0 40 40'><path d='M15 28V10l14-3v18' fill='none' stroke='#1b1b1b' stroke-width='4' stroke-linejoin='round'/><circle cx='11' cy='29' r='5' fill='#1b1b1b'/><circle cx='25' cy='26' r='5' fill='#1b1b1b'/></svg>";bm.style.cssText='position:absolute;left:1196px;top:14px;width:64px;height:64px;border-radius:50%;background:#FFC300;border:4px solid #1b1b1b;box-shadow:0 5px 0 #1b1b1b;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;z-index:40';
-  bm.onpointerdown=()=>{audio();MUS.muto=!MUS.muto;bm.innerHTML=MUS.muto?"<svg width='40' height='40' viewBox='0 0 40 40'><path d='M15 28V10l14-3v18' fill='none' stroke='#6b6b6b' stroke-width='4' stroke-linejoin='round'/><circle cx='11' cy='29' r='5' fill='#6b6b6b'/><circle cx='25' cy='26' r='5' fill='#6b6b6b'/><path d='M5 5L35 35' stroke='#D93025' stroke-width='5' stroke-linecap='round'/></svg>":"<svg width='40' height='40' viewBox='0 0 40 40'><path d='M15 28V10l14-3v18' fill='none' stroke='#1b1b1b' stroke-width='4' stroke-linejoin='round'/><circle cx='11' cy='29' r='5' fill='#1b1b1b'/><circle cx='25' cy='26' r='5' fill='#1b1b1b'/></svg>";if(audioMus)audioMus.volume=MUS.muto?0:.28;if(audioAmb)audioAmb.volume=MUS.muto?0:.16;bm.style.background=MUS.muto?'#d8d8d8':'#FFC300'};UI.appendChild(bm)}
+  bm.onpointerdown=()=>{audio();MUS.muto=!MUS.muto;bm.innerHTML=MUS.muto?"<svg width='40' height='40' viewBox='0 0 40 40'><path d='M15 28V10l14-3v18' fill='none' stroke='#6b6b6b' stroke-width='4' stroke-linejoin='round'/><circle cx='11' cy='29' r='5' fill='#6b6b6b'/><circle cx='25' cy='26' r='5' fill='#6b6b6b'/><path d='M5 5L35 35' stroke='#D93025' stroke-width='5' stroke-linecap='round'/></svg>":"<svg width='40' height='40' viewBox='0 0 40 40'><path d='M15 28V10l14-3v18' fill='none' stroke='#1b1b1b' stroke-width='4' stroke-linejoin='round'/><circle cx='11' cy='29' r='5' fill='#1b1b1b'/><circle cx='25' cy='26' r='5' fill='#1b1b1b'/></svg>";if(audioVoce)audioVoce.volume=MUS.muto?0:1;if(audioMus)audioMus.volume=MUS.muto?0:.28;if(audioAmb)audioAmb.volume=MUS.muto?0:.16;bm.style.background=MUS.muto?'#d8d8d8':'#FFC300'};UI.appendChild(bm)}
 
 // ======== VARIETÀ (Valerio 8/12/2026: «l'audio è sempre lo stesso, troppa uniformità»): ogni suono ha 5 altezze, ogni evento più frasi, mai due uguali di fila; animali che passano; coro che esulta ========
 window.suoniLog=[];const ULT={},VARI=[1,.82,1.22,.68,1.45];
