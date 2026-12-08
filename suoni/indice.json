@@ -1,0 +1,111 @@
+{
+ "rana": [
+  "rana1.mp3",
+  "rana2.mp3",
+  "rana3.mp3"
+ ],
+ "paperella": [
+  "paperella1.mp3",
+  "paperella2.mp3"
+ ],
+ "pinguino": [
+  "pinguino1.mp3",
+  "pinguino2.mp3"
+ ],
+ "pappagallo": [
+  "pappagallo1.mp3",
+  "pappagallo2.mp3"
+ ],
+ "gabbiano": [
+  "gabbiano1.mp3",
+  "gabbiano2.mp3"
+ ],
+ "pesce": [
+  "pesce1.mp3",
+  "pesce2.mp3"
+ ],
+ "lucertola": [
+  "lucertola1.mp3",
+  "lucertola2.mp3"
+ ],
+ "blob": [
+  "blob1.mp3",
+  "blob2.mp3"
+ ],
+ "tartaruga": [
+  "tartaruga1.mp3",
+  "tartaruga2.mp3"
+ ],
+ "coro": [
+  "coro1.mp3",
+  "coro2.mp3",
+  "coro3.mp3"
+ ],
+ "applauso": [
+  "applauso1.mp3"
+ ],
+ "boom": [
+  "boom1.mp3",
+  "boom2.mp3",
+  "boom3.mp3"
+ ],
+ "splash": [
+  "splash1.mp3",
+  "splash2.mp3",
+  "splash3.mp3"
+ ],
+ "splash_ghiaccio": [
+  "splash_ghiaccio1.mp3",
+  "splash_ghiaccio2.mp3"
+ ],
+ "splash_vulcano": [
+  "splash_vulcano1.mp3",
+  "splash_vulcano2.mp3"
+ ],
+ "splash_notte": [
+  "splash_notte1.mp3",
+  "splash_notte2.mp3"
+ ],
+ "colpito": [
+  "colpito1.mp3",
+  "colpito2.mp3"
+ ],
+ "affondata": [
+  "affondata1.mp3",
+  "affondata2.mp3"
+ ],
+ "vittoria": [
+  "vittoria1.mp3"
+ ],
+ "sconfitta": [
+  "sconfitta1.mp3"
+ ],
+ "attesa": [
+  "attesa1.mp3",
+  "attesa2.mp3"
+ ],
+ "onde": [
+  "onde1.mp3"
+ ],
+ "vento_ghiaccio": [
+  "vento_ghiaccio1.mp3"
+ ],
+ "lava": [
+  "lava1.mp3"
+ ],
+ "notte": [
+  "notte1.mp3"
+ ],
+ "musica_baia": [
+  "musica_baia.mp3"
+ ],
+ "musica_ghiaccio": [
+  "musica_ghiaccio.mp3"
+ ],
+ "musica_vulcano": [
+  "musica_vulcano.mp3"
+ ],
+ "musica_notte": [
+  "musica_notte.mp3"
+ ]
+}
