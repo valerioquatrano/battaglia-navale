@@ -50,12 +50,12 @@
    ]
   },
   "mako": {
-   "personaggio": "Mako, sussurrante",
+   "personaggio": "Mako, pirata furtivo",
    "tipo": "umano",
    "effetto": "nessuno",
    "tono_hz": [
     55,
-    130
+    260
    ],
    "registro": "pirata"
   },

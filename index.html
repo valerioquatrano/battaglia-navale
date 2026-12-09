@@ -1223,7 +1223,10 @@ const ASPETTO={
 function prossimoPirata(){let c=[],u='';try{c=JSON.parse(localStorage.getItem('bn-pirati-turno')||'[]');u=localStorage.getItem('bn-pirata-ultimo')||''}catch(e){}
   c=c.filter(k=>ASPETTO[k]);if(!c.length){c=Object.keys(ASPETTO).sort(()=>Math.random()-.5);if(c[0]==u)c.push(c.shift())}
   const k=c.shift();try{localStorage.setItem('bn-pirati-turno',JSON.stringify(c));localStorage.setItem('bn-pirata-ultimo',k)}catch(e){}return k}
-async function narraNemico(k=prossimoPirata()){await vociFinite();const d=TURNO.find(x=>x.id==k),t=d.t;window.pirataTurno=k;(window.pirataTurnoLog=window.pirataTurnoLog||[]).push(k);
+// i turni si annunciano solo le prime 3 volte, poi il bambino l'ha imparato; ogni pirata ha la sua frase «tocca a te» (Valerio 9/12/2026: «è noiosissimo… solamente inizialmente questi qua escono, poi alla fine lo capisce da solo»)
+const ANNUNCI_MAX=3,TUO_TURNO={"capitano": "Mica è finito! Adesso tocca a te!", "mozzo": "Forza, marinaio: ora spari tu!", "nonno": "Uffa, finalmente tocca a te.", "ridolina": "Ih ih! Il cannone è tuo!", "lampo": "Presto, presto! Adesso spara tu!", "sussurrino": "Piano piano, ora tocca a te.", "cuoco": "La palla è calda: tocca a te!", "gamba": "Dai, mira bene: tocca a te!", "marinella": "Adesso il capitano sei tu: spara!", "gigante": "Boom boom! Ora tocca a te!"};
+function annuncioTurno(){let n=0;try{n=+sessionStorage.getItem('bn-annunci')||0;sessionStorage.setItem('bn-annunci',n+1)}catch(e){n=window.nAnnunci||0}window.nAnnunci=n+1;return n<ANNUNCI_MAX}
+async function narraNemico(k=prossimoPirata(),tuo=false){await vociFinite();const d=TURNO.find(x=>x.id==k),t=tuo?TUO_TURNO[k]:d.t;window.pirataTurno=k;(window.pirataTurnoLog=window.pirataTurnoLog||[]).push(k);
   const f=el('bub',t,[0,150],UI,'font-size:34px;pointer-events:none;z-index:40;left:50%!important;transform:translateX(-50%);max-width:900px;text-align:center;white-space:normal');
   const pira=el('piratessa pirata-turno',pirataTurnoSvg(ASPETTO[k]),[0,0],UI,'left:auto;top:auto;right:34px;bottom:6px;width:300px;height:400px');
   await Promise.all([parla(t,{id:'turno-'+k,nome:d.nome}),new Promise(r=>setTimeout(r,Math.max(2600,80*t.length)/SPEED))]);f.remove();pira.remove()}
@@ -1463,7 +1466,8 @@ function miraPirati(){const lib=[];for(let i=0;i<BM.nx;i++)for(let j=0;j<BM.ny;j
   return pick(lib)}
 async function turnoPirati(){await vociFinite();const f=await lampo();metti(quadroLargo());f();griglieVisibili(false);
   const b0=el('banner',IC.bandiera+' '+IC.bandiera+' '+IC.bandiera,[640,110],FX);await attendi(900);b0.remove();
-  await narraNemico();
+  const annuncia=annuncioTurno(),pir=annuncia?prossimoPirata():null;
+  if(annuncia)await narraNemico(pir);
   const c=miraPirati();colpoP=c;colpiM.add(c.x+','+c.y);const nave=mie.find(n=>celle(n).some(d=>d.i==c.i&&d.j==c.j));const T=BM.pos(c.x,c.y);
   const p0=forte.userData.bocca.clone();const b=palla(p0.x,p0.y,p0.z,1.6,S);SND.boom();fumo(p0.x,p0.y,p0.z,4,1,S);SND.fiuu();await arco(b,p0,v3(T.x,.4,T.z),10,1400);
   // la palla nemica cade da sola: il bambino NON fa niente, guarda soltanto (Valerio 9/12/2026: «si confonde e pensa di essere lui ad attaccare»)
@@ -1473,7 +1477,7 @@ async function turnoPirati(){await vociFinite();const f=await lampo();metti(quad
   if(nave){nave.colpi++;segnoFuoco(BM,c.x,c.y);SND.boom();esplosione(T.x,.8,T.z,1.3,S);const aff=nave.colpi>=nave.len;if(aff)nave.giu=true;hud();await attendi(500);
     await vociFinite();const fl=await lampo();const pr=scena(aff?'KA':scegliScena('K'),nave.tipo);fl();await pr;if(aff){nave.g.position.y=-1;nave.g.rotation.z=.15}}
   else{segnoMancato(BM,c.x,c.y);SND.splash();spruzzo(T.x,T.z,1.2,0,S);await attendi(900)}
-  hud();griglieVisibili(false);if(!mie.every(n=>n.giu)){await vociFinite();await Promise.all([narra(frase('nemicoFinito')),festaTuoTurno()])}}
+  hud();griglieVisibili(false);if(!mie.every(n=>n.giu)){await vociFinite();if(annuncia)await Promise.all([narraNemico(pir,true),festaTuoTurno()])}}
 
 // quando torna il tuo turno si fa festa SENZA toccare le barche: coriandoli e applauso (Valerio 9/12/2026: «non… muovi le mie barche, perché i bambini potrebbero pensare che sia cambiata la disposizione»)
 async function festaTuoTurno(){coriandoli();SND.applauso();await attendi(2300);FX.querySelectorAll('.coriandolo').forEach(e=>e.remove())}
