@@ -66,6 +66,7 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 #test .c{border:2px solid #7aa7cf;background:#EAF6FF;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:38px}
 #test .c.zx::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2px;background:#1b2a4a}
 #test .c.zy::after{content:"";position:absolute;top:50%;left:0;right:0;height:5px;margin-top:-2px;background:#1b2a4a}
+@keyframes tutpulsa{50%{transform:scale(1.18)}}
 #test .c.g1{background:#8BE28B;box-shadow:inset 0 0 0 5px #1f8a3e}#test .c.g0{background:#FF9A9A;box-shadow:inset 0 0 0 5px #E53935}
 #test .tl{display:flex;align-items:center;justify-content:center;font:900 28px/1 "Arial Black",Arial;color:#fff;border-radius:50%;border:3px solid #1b1b1b;cursor:pointer;margin:auto}
 #test .tl.x{background:#F08A24}#test .tl.y{background:#2FA84F}#test .tl.sc{box-shadow:0 0 0 6px #FFC300}#test .tl.giusto{box-shadow:0 0 0 7px #2FCB5A}#test .tl.sbagliato{box-shadow:0 0 0 7px #E53935}
@@ -133,6 +134,7 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 try{
 const Q=new URLSearchParams(location.search);
 const SPEED=+(Q.get('veloce')||1.8);
@@ -155,7 +157,11 @@ const M=c=>new THREE.MeshToonMaterial({color:c,gradientMap:grad});
 const OUT=new THREE.MeshBasicMaterial({color:0x1b1b1b,side:THREE.BackSide});
 const BLU=new THREE.Color(0.38,0.6,1.35);
 const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
-function add(g,c,x,y,z,par=S,{line=true,k=1.08}={}){const m=new THREE.Mesh(g,c.isMaterial?c:M(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;par.add(m);if(line){const l=new THREE.Mesh(g,OUT);l.scale.setScalar(k);m.add(l)}return m}
+function add(g,c,x,y,z,par=S,{line=true,k=1.08}={}){const m=new THREE.Mesh(g,c.isMaterial?c:M(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;par.add(m);if(line){const l=new THREE.Mesh(g,OUT);l.scale.setScalar(k);l.updateMatrix();l.matrixAutoUpdate=false;m.add(l)}return m}
+// pezzi fermi dello stesso colore uniti in UN solo disegno (con il loro contorno): meno lavoro per il computer della scuola (skill fluidita-giochi, pratiche 1-2)
+function unisci(list,g){const per={},ol=[];for(const [geo,col,x,y,z,rx,ry,rz] of list){const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(1,1,1));(per[col]=per[col]||[]).push(geo.clone().applyMatrix4(m));ol.push(geo.clone().scale(1.08,1.08,1.08).applyMatrix4(m))}
+  for(const c in per){const me=new THREE.Mesh(mergeGeometries(per[c]),M(+c));me.castShadow=true;me.receiveShadow=true;g.add(me)}
+  g.add(new THREE.Mesh(mergeGeometries(ol),OUT))}
 function grp(x=0,y=0,z=0,par=S){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);return g}
 function tex(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 const V=new THREE.Vector3();
@@ -181,7 +187,7 @@ const SND={
  clic:()=>osc('triangle',660,880,.08,.15),
  fiuu:()=>osc('sine',1600,300,1.0,.12),
  boom:()=>{rumore(.9,.6,'lowpass',500);osc('sine',120,40,.6,.4)},
- splash:()=>{if(mondoScena=='ghiaccio')return SND.neve();if(mondoScena=='vulcano')return SND.plop();if(mondoScena=='notte')return SND.pfff();rumore(.6,.35,'highpass',900);rumore(.4,.25,'lowpass',400,.05)},
+ splash:()=>{if(mondoScena=='ghiaccio')return SND.neve();if(mondoScena=='vulcano')return SND.tonfo();if(mondoScena=='notte')return SND.pfff();rumore(.6,.35,'highpass',900);rumore(.4,.25,'lowpass',400,.05)},
  boing:()=>{osc('sine',200,700,.18,.25);osc('sine',700,250,.25,.2,.18)},
  crack:()=>{rumore(.25,.5,'highpass',2000);rumore(.3,.4,'bandpass',600,.1)},
  pop:()=>osc('square',300,900,.12,.15),
@@ -200,7 +206,7 @@ const SND={
 };
 SND.passo=()=>rumore(.07,.22,'lowpass',700);SND.applauso=()=>{for(let i=0;i<16;i++)rumore(.09,.22,'bandpass',1800+(i*397)%1500,i*.07)};
 SND.verso=n=>({pappagallo:()=>{osc('sawtooth',900,1500,.1,.12);osc('sawtooth',1500,700,.14,.12,.12);osc('sawtooth',900,1500,.1,.12,.3)},gabbiano:()=>{osc('sawtooth',1800,1100,.35,.1);osc('sawtooth',1500,1000,.3,.1,.4)},paperella:()=>SND.qua(),pesce:()=>SND.blub()})[n]?.();
-SND.neve=()=>{rumore(.35,.25,'highpass',2500);osc('sine',900,400,.2,.05)};SND.pfff=()=>rumore(.5,.3,'bandpass',900);SND.plop=()=>osc('sine',150,500,.12,.25);
+SND.neve=()=>{rumore(.35,.25,'highpass',2500);osc('sine',900,400,.2,.05)};SND.tonfo=()=>{osc('sine',140,45,.28,.5);rumore(.35,.4,'lowpass',380)};SND.pfff=()=>rumore(.5,.3,'bandpass',900);SND.plop=()=>osc('sine',150,500,.12,.25);
 // Voci originali ElevenLabs (utente 8/12/2026: "metti le voci originali"): file registrati in voci/, mai la voce del browser; frase senza file = personaggio zitto, resta il fumetto.
 let INDICE={};fetch('voci/indice.json').then(r=>r.json()).then(j=>INDICE=j).catch(()=>{});
 let audioVoce=null,codaVoci=[];
@@ -230,7 +236,7 @@ function contornoSkin(o){o.geometry.computeBoundingBox();const sz=o.geometry.bou
 const NOMI=['ship-pirate-large','ship-pirate-small','ship-pirate-medium','ship-large','ship-medium','ship-small','boat-row-small','barrel','mast','palm-detailed-bend','palm-detailed-straight','rocks-a','rocks-sand-b','flag-pirate','chest','ship-wreck','platform-planks','flag-pirate-pennant','anne','capitano','henry','mako','pappa','soldato','robot','predone','cavaliere','alieno','boat-tug-a','boat-tug-b','boat-tug-c','boat-speed-a','boat-speed-c','boat-speed-e','boat-speed-g','boat-fan','boat-tow-a'];
 async function carica(nome){const gl=await L.loadAsync(DIR+(FILE[nome]||nome)+'.glb');const g=gl.scene,ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});
   ms.forEach(o=>{const m=o.material;o.material=new THREE.MeshToonMaterial({color:m.color.clone(),map:m.map,gradientMap:grad});o.castShadow=true;o.receiveShadow=true;
-    if(!o.isSkinnedMesh){const l=new THREE.Mesh(o.geometry,OUT);l.scale.setScalar(1.04);l.userData.out=1;o.add(l)}else contornoSkin(o)});
+    if(!o.isSkinnedMesh){const l=new THREE.Mesh(o.geometry,OUT);l.scale.setScalar(1.04);l.updateMatrix();l.matrixAutoUpdate=false;l.userData.out=1;o.add(l)}else contornoSkin(o)});
   g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g,true);CACHE[nome]={g,anims:gl.animations,size:b.getSize(new THREE.Vector3()),c:b.getCenter(new THREE.Vector3()),minY:b.min.y}}
 function nuovo(nome,{lung=4,asse='x',blu=false,clip=null,par=S}={}){const C0=CACHE[nome];const g=C0.anims.length?SkeletonUtils.clone(C0.g):C0.g.clone();
   if(blu||clip)g.traverse(o=>{if(!o.isMesh)return;if(o.userData.out){if(clip)o.material=new THREE.MeshBasicMaterial({color:0x1b1b1b,side:THREE.BackSide,clippingPlanes:[clip]});return}
@@ -523,11 +529,14 @@ ogni.push(()=>{if(!parlano.length)return;const F=FX.getBoundingClientRect(),occ=
       const best=cand.filter(c=>!tocca(c[0],c[1])).map(c=>[c,Math.abs(c[0]-x0)*.8+Math.abs(c[1]-t0)+(c[1]>t0+h?260:0)]).sort((a,b)=>a[1]-b[1])[0];if(best)[x,t]=best[0];else t=Math.max(6,t0)}
     occ.push({l:x-w/2,t,r:x+w/2,b:t+h});b.e.style.left=x+'px';b.e.style.top=(t+h)+'px'}});
 // effetto del colpo mancato SOLO dove c'è acqua; negli altri mondi ognuno il suo: neve, scintille di lava, polvere di stelle (Valerio 8/12/2026: «perché fa splash?»)
+// la palla cade in un certo mondo (Valerio 9/12/2026: «quando finisce sulla terra non puoi fare l'effetto dell'acqua… come se cadesse sulla terra»): per un attimo il mondo è quello del quadrante colpito
+const inMondo=(m,f)=>{const p=mondoScena;mondoScena=m;try{return f()}finally{mondoScena=p}};
 function effettoMondo(g,s){const m=mondoScena,R=(a,b)=>a+rnd()*(b-a),BM=c=>new THREE.MeshBasicMaterial({color:c});
   if(m=='ghiaccio'){for(let i=0;i<8;i++){const a=i/8*6.28;add(new THREE.SphereGeometry(.22*s,8,6),0xF4FBFF,Math.cos(a)*.55*s,(.3+(i%3)*.25)*s,Math.sin(a)*.55*s,g,{k:1.12})}
     for(let i=0;i<5;i++){const a=i/5*6.28+.3,c=add(new THREE.ConeGeometry(.14*s,.95*s,5),0xBFE6FF,Math.cos(a)*.4*s,.5*s,Math.sin(a)*.4*s,g,{k:1.12});c.rotation.z=Math.cos(a)*.5;c.rotation.x=-Math.sin(a)*.5}}
-  if(m=='vulcano'){for(let i=0;i<8;i++){const a=i/8*6.28;add(new THREE.SphereGeometry(.12*s,6,4),BM(i%2?0xFFB040:0xFF7A1A),Math.cos(a)*.6*s,(.4+(i%3)*.3)*s,Math.sin(a)*.6*s,g,{line:false})}
-    for(let i=0;i<3;i++)add(new THREE.SphereGeometry((.3+i*.08)*s,10,8),0x4b535d,(i-1)*.25*s,(1.1+i*.35)*s,0,g,{k:1.1})}
+  if(m=='vulcano'){for(let i=0;i<9;i++){const a=i/9*6.28;add(new THREE.BoxGeometry(.32*s,.26*s,.3*s),0x6B4A3A,Math.cos(a)*.65*s,(.35+(i%3)*.3)*s,Math.sin(a)*.65*s,g,{k:1.1})} // zolle di terra che schizzano
+    for(let i=0;i<3;i++)add(new THREE.SphereGeometry((.34+i*.1)*s,10,8),0xA08672,(i-1)*.3*s,(.8+i*.3)*s,0,g,{k:1.1}); // nuvola di polvere
+    for(let i=0;i<3;i++){const a=i/3*6.28+.4;add(new THREE.SphereGeometry(.1*s,6,4),BM(0xFF7A1A),Math.cos(a)*.5*s,.5*s,Math.sin(a)*.5*s,g,{line:false})}}
   if(m=='notte'){for(let i=0;i<5;i++){const a=i/5*6.28;stella(Math.cos(a)*.6*s,(.5+(i%2)*.5)*s,Math.sin(a)*.6*s,.26*s,g)}
     for(let i=0;i<4;i++){const a=i/4*6.28+.6;add(new THREE.SphereGeometry(.2*s,8,6),0xC9A0FF,Math.cos(a)*.8*s,.3*s,Math.sin(a)*.8*s,g,{k:1.12})}}
   g.scale.set(1,.01,1);anim(300,k=>g.scale.y=Math.max(.01,eBack(k))).then(()=>anim(600,k=>{g.scale.y=Math.max(.01,1-k);g.scale.x=g.scale.z=1+k*.4},eIn)).then(()=>togli(g));return g}
@@ -615,10 +624,10 @@ function faville(x,y,z,n=8){for(let k=0;k<n;k++){const s=add(new THREE.SphereGeo
 function navetta(x,z){const g=barchetta(x,.4,z,2.6,{ry:P2});add(new THREE.CylinderGeometry(.9,.9,.03,18),new THREE.MeshBasicMaterial({color:0xBFF3FF}),0,-.38,0,g,{line:false});g.scale.setScalar(.01);return g}
 function rottame(m,cx,cz){const g=grp(cx,0,cz,palco);
   if(m=='notte'){add(new THREE.CylinderGeometry(1.9,2.1,.05,28),0x140a2c,0,.03,0,g,{line:false});add(new THREE.TorusGeometry(1.95,.2,8,28),0xD9C8FF,0,.12,0,g).rotation.x=P2;
-    for(let i=0;i<7;i++){const a=i/7*6.28+.4,rr=1.1+rnd()*1.4,d=add(new THREE.BoxGeometry(.5+rnd()*.5,.18,.35+rnd()*.3),i%2?0xD5DCE8:0x9AA3B5,Math.cos(a)*rr,.15,Math.sin(a)*rr,g);d.rotation.set(rnd()*.6,rnd()*3,rnd()*.6)}
+    {const L=[];for(let i=0;i<7;i++){const a=i/7*6.28+.4,rr=1.1+rnd()*1.4,geo=new THREE.BoxGeometry(.5+rnd()*.5,.18,.35+rnd()*.3);L.push([geo,i%2?0xD5DCE8:0x9AA3B5,Math.cos(a)*rr,.15,Math.sin(a)*rr,rnd()*.6,rnd()*3,rnd()*.6])}unisci(L,g)}
     const c=add(new THREE.SphereGeometry(.7,14,8,0,6.29,0,P2),0x9FE8FF,.3,.1,-.2,g);c.rotation.z=.5}
   else{add(new THREE.CylinderGeometry(2.2,2.3,.04,26),0x120c10,0,.03,0,g,{line:false});
-    for(let i=0;i<6;i++){const a=i/6*6.28+.2,rr=1.3+rnd()*1.2,d=add(new THREE.BoxGeometry(.45+rnd()*.4,.2,.3+rnd()*.3),i%2?0x6c7480:0x3a3f48,Math.cos(a)*rr,.14,Math.sin(a)*rr,g);d.rotation.set(rnd()*.5,rnd()*3,rnd()*.5)}}
+    {const L=[];for(let i=0;i<6;i++){const a=i/6*6.28+.2,rr=1.3+rnd()*1.2,geo=new THREE.BoxGeometry(.45+rnd()*.4,.2,.3+rnd()*.3);L.push([geo,i%2?0x6c7480:0x3a3f48,Math.cos(a)*rr,.14,Math.sin(a)*rr,rnd()*.5,rnd()*3,rnd()*.5])}unisci(L,g)}}
   if(m=='notte')fiamma(cx,.15,cz);
   const t=setInterval(()=>{if(g.parent!==palco)return clearInterval(t);fumo(cx,.5,cz,3,.7)},550);return g}
 async function distruggi(n,ps,o={}){
@@ -663,10 +672,11 @@ async function affonda(n,ps,o={}){if(mondoScena=='vulcano'||mondoScena=='notte')
   const fm=setInterval(()=>{if(!palco||!fuoco.parent||!fuoco.parent.parent)return clearInterval(fm);const w=new THREE.Vector3();fuoco.getWorldPosition(w);fumo(w.x-SX,w.y+.4,w.z-SZ,3,.7)},350);
   ps.forEach(p=>posa(p,'HitReact',{loop:false}));await attendi(500);if(dopoColpo)await dopoColpo();
   pow('ABBANDONATE LA NAVE!',[640,110],0,'#fff');SND.pop();
+  ps.forEach(p=>n.attach(p)); // chi aspetta il suo turno per saltare si inclina e scende con la nave: prima restava fermo in aria mentre la nave affondava (Valerio 9/12/2026: «l'uomo che cade dal galeone continua a rimanere sospeso in aria»)
   const piega=modo=='vortice'?anim(4200,k=>{n.rotation.y=P2+k*k*6;n.position.y=y0-k*.6},eIO):anim(4200,k=>{n.rotation.z=-k*.3;n.position.y=y0-k*.7},eIO);
   let gi=null;if(modo=='vortice'){gi=grp(cx,.06,cz,palco);for(let k=0;k<4;k++){const r=add(new THREE.TorusGeometry(1+k*.9,.1,6,32,4.5),0xffffff,0,0,0,gi,{line:false});r.rotation.x=P2;r.rotation.z=k*1.3}ogni.push(dt=>{if(gi.parent)gi.rotation.y-=dt*3});pow('GLU GLU',v3(cx-2.5,4,cz),-4);SND.blub()}
   const scs=barche.map(bb=>barchetta(bb.x,-1.4,bb.z,2.6,{ry:P2}));SND.pop();await Promise.all(scs.map((s,k)=>muovi(s,s.position,v3(barche[k].x,-.15,barche[k].z),450,eBack)));scs.forEach(remi);scs.forEach(s=>s.userData.rema=false);
-  const posto=[];for(const [k,p] of ps.entries()){const q=k%scs.length,m=Math.floor(k/scs.length),bb=barche[q],yy=mondoScena=='baia'?.2:Math.max(.2,new THREE.Box3().setFromObject(scs[q]).max.y-.12);posto.push([q,m]);posa(p,'Jump',{loop:false});bub(frasi[k%frasi.length],p,1.6);
+  const posto=[];for(const [k,p] of ps.entries()){const q=k%scs.length,m=Math.floor(k/scs.length),bb=barche[q],yy=mondoScena=='baia'?.2:Math.max(.2,new THREE.Box3().setFromObject(scs[q]).max.y-.12);posto.push([q,m]);if(p.parent!==palco)palco.attach(p);posa(p,'Jump',{loop:false});bub(frasi[k%frasi.length],p,1.6);
     await arco(p,p.position,v3(bb.x-.85+m*.85,yy,bb.z),2.2,650);p.rotation.y=P2;cerchio(bb.x-.85+m*.85,bb.z,.5);SND.splash();(window.atterraggi=window.atterraggi||[]).push({s:'affonda',px:+p.position.x.toFixed(2),py:+p.position.y.toFixed(2),pz:+p.position.z.toFixed(2),bx:bb.x,bz:bb.z,by:+(scs[q]?scs[q].position.y:0).toFixed(2),mondo:mondoScena,yy});FX.querySelectorAll('.bub').forEach(e=>e.remove());parlano.length=0;siedi(p);if(mondoScena!='baia')p.position.y=yy;await attendi(150)}
   scs.forEach(s=>s.userData.rema=true);const rr=scs.map((s,k)=>righe(barche[k].x-1.5,.6,barche[k].z));const sc=[];
   scs.forEach((s,k)=>{const t=setInterval(()=>{if(!palco||!s.parent)return clearInterval(t);const w=add(new THREE.CylinderGeometry(.32,.32,.02,14),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}),s.position.x-1.4,.03,s.position.z,palco,{line:false});anim(900,k2=>{w.material.opacity=1-k2;w.scale.set(1.8+k2*1.8,1,1+k2*.6)}).then(()=>togli(w))},60);sc.push(t)});
@@ -720,7 +730,7 @@ const SCENE={
   ps.forEach(p=>posa(p,'HitReact',{loop:false}));await Promise.all(cap.map((h,k)=>arco(h,h.position,v3(h.position.x+(k-1)*.6,5.6+k*.3,.4),.5,600,{spin:3})));
   const mete=[[ps[1].position.x,2.38],[ps[0].position.x,2.38],[null,0]];for(const [k,h] of cap.entries()){osc('square',900,900,.05,.08);
     if(k<2)await muovi(h,h.position,v3(mete[k][0],2.38,.5),450,eIn);else{await muovi(h,h.position,v3(gab.position.x-SX,gab.position.y+.35,gab.position.z),450,eIn);togli(h);const h2=grp(0,.4,0,gab);add(new THREE.CylinderGeometry(.3,.33,.08,14),0x1b1b1b,0,0,0,h2,{line:false});add(new THREE.CylinderGeometry(.17,.2,.25,12),0x1b1b1b,0,.15,0,h2,{line:false})}}
-  ps.forEach(p=>posa(p,'No'));bub('Non è il mio!',ps[0],2.2);SND.risata();await attendi(1500)},
+  ps.forEach(p=>posa(p,'No'));bub('Il mio cappello! Aiuto!',ps[2]||ps[0],2.2);SND.risata();await attendi(1500)},
  // ---- affondamenti: tutte con affonda() (proposta B), ognuna col suo finale diverso ----
  async PA1(t,cr){vicino(2.8,.6,1.2,1);const n=naveP(t,-.6,0);dondola(n);const a=P_(cr[0],.3,1.05,.2);
   await affonda(n,[a],{frasi:['Che disastro!'],ciao:null});const o=ombrello(5.2,.2,2.1);o.rotation.z=-.35;o.scale.setScalar(.01);await scala3(o,.01,1,350,eBack);posa(a,'Idle');bub('Che bella dormita, ciurma!',a,2);await attendi(1300)},
@@ -738,7 +748,7 @@ const SCENE={
   await affonda(n,ps,{modo:'spezza',frasi:['Via, via!','Si spezza!'],relitto:false});await attendi(1200)},
  async GA2(t,cr){metti({pos:pp(0,9.5,14),look:pp(0,0,-.8)});isola(-6.8,-3.6,2.2,1,palco);N_('barrel',6.2,0,-3.8,1.4,{asse:'y'});const n=naveG(0,-.5);dondola(n,.03);
   const ps=[cr[0],cr[1]||'henry','anne'].map((p,k)=>P_(p,[-1.3,.9,2][k],1.25,0,{alt:1.3}));
-  const scs=await affonda(n,ps,{barche:[{x:-2.6,z:2,meta:[-4.2,-.9]},{x:3,z:2,meta:[5.4,2.6]},{x:2.8,z:-3,meta:[5,-3.2]}],frasi:['3 scialuppe!','Una a testa!','Aspettatemi!'],ciao:null});
+  const scs=await affonda(n,ps,{barche:[{x:-2.6,z:2,meta:[-4.2,-.9]},{x:3,z:2,meta:[5.4,2.6]},{x:2.8,z:-3,meta:[5,-3.2]}],frasi:['Tre scialuppe!','Una a testa!','Aspettatemi!'],ciao:null});
   ['Isola!','Barile!','Mi arrendo!'].forEach((f,k)=>bub(f,ps[k],1.8));SND.risata();await attendi(1500)},
  async GA3(t,cr){vicino(2,.3,1.3,1.2);const n=naveG(0,0);dondola(n,.03);const c=P_(cr[0],-1.2,1.25,.4,{alt:1.5});const ps=[cr[1]||'anne','anne'].filter((v,k,a)=>a.indexOf(v)==k).map((p,k)=>P_(p,1+k*1,1.25,.4,{alt:1.3}));
   await affonda(n,ps,{relitto:false,ciao:'Capitano!',dopoColpo:async()=>{posa(c,'Yes');bub('Il capitano resta!',c,2);n.attach(c);await attendi(900)}});
@@ -767,7 +777,7 @@ const SCENE={
   const piega=anim(4200,k=>{n.rotation.z=-k*.3;n.position.y=-.4-k*.7},eIO);
   const sx=3,sz=2;const sc=barchetta(sx,-1.4,sz,2.6,{ry:P2});SND.pop();await muovi(sc,sc.position,v3(sx,-.15,sz),450,eBack);remi(sc);sc.userData.rema=false;
   if(v>=2)await volo({pos:pp(1.5+5*1.1*.85,8.5*1.1*.85,.3+11*1.1*.85),look:pp(2.6,1,1.4)},500);
-  for(const [k,p] of ps.entries()){posa(p,'Jump',{loop:false});bub(['Aiuto!','Si salvi chi può!','Aspettatemi!'][k],p,1.6);
+  for(const [k,p] of ps.entries()){if(p.parent!==palco)palco.attach(p);posa(p,'Jump',{loop:false});bub(['Aiuto!','Si salvi chi può!','Aspettatemi!'][k],p,1.6);
     await arco(p,p.position,v3(sx-.85+k*.85,.2,sz),2.2,650);p.rotation.y=P2;cerchio(sx-.85+k*.85,sz,.5);SND.splash();FX.querySelectorAll('.bub').forEach(e=>e.remove());parlano.length=0;siedi(p);await attendi(150)}
   sc.userData.rema=true;
   // via remando, la nave affonda dietro (C: si spezza in due e la prua si alza)
@@ -790,7 +800,7 @@ const SCENE={
   const f=pesce(2.4,0,1.2,1);await arco(f,f.position,v3(4.6,0,1.2),3,900,{spin:-3});togli(f);cerchio(4.6,1.2,.6);await crepapelle([a,b],2300,['MANCATO!','Ih ih ih!'])},
  async MB(){vicino(0,0,1,1);const n=naveP('P2',-1.5,-1.5);dondola(n);const a=P_('henry',-.6,1.05,-1.1),b=P_('anne',-2.8,1.05,-1.2);
   const pl=palla(-5,.4,1.4);pow('PLIC PLIC PLOC',v3(3,3,1.4),-4);for(const x of[-2.5,0,2,3.6,4.8]){cerchio(x,1.4,.5);SND.tic();await arco(pl,pl.position,v3(x,.15,1.4),1.1-(x+3)*.1,330)}
-  await muovi(pl,pl.position,v3(5,-1,1.4),400,eIn);await crepapelle([a,b],2300,['Plic plic plof!','Ah ah ah!'])},
+  await muovi(pl,pl.position,v3(5,-1,1.4),400,eIn);await crepapelle([a,b],2300,['Che pasticcio!','Ah ah ah!'])},
  async MC(){vicino(0,0,1,1);const n=naveG(-1,-1.5);dondola(n,.03);const a=P_('capitano',-1.8,1.25,-1.1,{alt:1.6}),b=P_('henry',.5,1.25,-1.2);
   const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(3.4,0,2),4,800);togli(pl);spruzzo(3.4,2,.8);SND.splash();await attendi(300);
   await crepapelle([a,b],2300,['Acqua acqua!','Ih ih ih!'])},
@@ -845,16 +855,16 @@ const SCENE={
  async KC(t){vicino(0,0,1,1);const n=mia(t,0,0);dondola(n);const c=P_('capitano',-.9,1.0,.3,{blu:true});
   const pl=palla(-7,3,-3);SND.fiuu();await arco(pl,pl.position,v3(.7,1.1,.3),4,900);togli(pl);SND.boom();esplosione(.7,1.2,.3,.9);pow('COLPITA!',v3(2.8,4.6,0),6,'#E53935');
   posa(c,'HitReact',{loop:false});const fz=[];for(let k=0;k<5;k++)fz.push(add(new THREE.CylinderGeometry(.07,.07,.7,6),0x8fd0ff,.6+k*.1,1.2,.5,palco,{line:false}));ogni.push(()=>fz.forEach((f,k)=>{if(f.parent)f.scale.y=.7+Math.abs(Math.sin(ora/120+k))*.8}));
-  await attendi(700);bub('Entra acqua!',c,1.9);await attendi(700);const br=N_('barrel',-1.6,1.0,.3,.6,{asse:'y'});SND.pop();posa(c,'Saluto');
+  await attendi(700);bub('Mi hai bucato la barca, marinaio d\'acqua dolce!',c,1.9);await attendi(700);const br=N_('barrel',-1.6,1.0,.3,.6,{asse:'y'});SND.pop();posa(c,'Saluto');
   pow('SVUOTA!',[640,110],0,'#fff');for(let k=0;k<3;k++){const g=add(new THREE.SphereGeometry(.22,10,8),0x8fd0ff,-1.6,1.7,.3,palco,{k:1.15});await arco(g,g.position,v3(-3.6-k*.4,0,1.4),1.6,550);togli(g);SND.splash();spruzzo(-3.6-k*.4,1.4,.5)}
-  fz.forEach(togli);posa(c,'Yes');bub('Asciutto!',c,1.9);SND.ok();await attendi(1200)},
+  fz.forEach(togli);posa(c,'Yes');bub('Questa barca non fa per me, vado alle Hawaii!',c,1.9);SND.ok();await attendi(1200)},
  async KD(t){vicino(0,0,1,1);const n=mia(t,0,0);dondola(n);const c=P_('capitano',-.3,1.0,.3,{blu:true});
   const pl=palla(-7,3,-3);SND.fiuu();await arco(pl,pl.position,v3(.6,1.1,.3),4,900);togli(pl);SND.boom();esplosione(.4,1.2,.3,1);pow('COLPITA!',v3(2.8,4.6,0),6,'#E53935');
   for(let k=0;k<3;k++)fumo(-.3+k*.3,1.3,.4,4,.9);const col=[];c.traverse(o=>{if(o.isMesh&&!o.userData.out){col.push([o,o.material.color.clone()]);o.material.color.multiplyScalar(.28)}});
-  posa(c,'HitReact',{loop:false});stelle(c,1.5);await attendi(800);bub('Mi è andata di traverso la zuppa!',c,1.9);await attendi(1000);
+  posa(c,'HitReact',{loop:false});stelle(c,1.5);await attendi(800);bub('Ahi, che male! Mamma!',c,1.9);await attendi(1000);
   SND.splash();spruzzo(-.3,.3,1.1,1);const go=[];for(let k=0;k<12;k++)go.push(add(new THREE.SphereGeometry(.11,8,6),0x8fd0ff,-.3+(rnd()-.5)*.9,3.4+rnd(),.3+(rnd()-.5)*.6,palco,{k:1.2}));
   await Promise.all(go.map(g=>muovi(g,g.position,v3(g.position.x,1.2,g.position.z),500,eIn).then(()=>togli(g))));col.forEach(([o,k])=>o.material.color.copy(k));
-  posa(c,'Yes');bub('Pulito!',c,1.9);SND.ok();await attendi(1200)},
+  posa(c,'Yes');bub('Ih ih! Che bel bagnetto!',c,1.9);SND.ok();await attendi(1200)},
  async KA(t){vicino(1.5,.5,1.2,1);const n=mia(t,0,0);dondola(n);const c=P_('capitano',.2,1,.3,{blu:true});
   SND.boom();esplosione(0,1.2,.3,.8);pow('BOOM!',v3(-2.5,4.5,0));posa(c,'HitReact',{loop:false});await attendi(600);
   // la tua nave affonda piano e i marinai blu scappano sulla scialuppa: la scialuppa non affonda mai
@@ -865,10 +875,10 @@ const SCENE={
  // ======== I MONDI NUOVI (Valerio 8/12/2026: «Ogni quadrante è un nuovo mondo e ogni mondo ha i suoi personaggi»; «devono essere divertenti in maniera diversa») ========
  // ---- ghiaccio: i Marines, seri e ordinati, col sergente che fischia ----
  async GM1(){vicino(0,0,1,1);const n=naveW('ghiaccio','G',-1.5,-1.5);dondola(n,.03);const ps=equip(n,['soldato','soldato','soldato']);
-  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(3,0,1.6),4,850);togli(pl);SND.splash();spruzzo(3,1.6,1);lastre(3,1.6);await attendi(400);await marcia(ps,['Mancato, signore!','Un-due!','Un-due!'])},
+  const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(3,0,1.6),4,850);togli(pl);SND.splash();spruzzo(3,1.6,1);lastre(3,1.6);await attendi(400);await marcia(ps,['Mancato, signore!','Agli ordini!','Sì, signore!'])},
  async GM2(){vicino(0,0,1,1);const n=naveW('ghiaccio','G',-1.5,-1.5);dondola(n,.03);const ps=equip(n,['soldato','soldato']);
   const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(2.6,0,1.8),4,850);togli(pl);SND.splash();spruzzo(2.6,1.8,1);pow('MANCATO!',v3(0,4.6,0),-6);await attendi(300);
-  SND.fischio();bub('Per festeggiare: tre salti!',ps[0],1.7);await attendi(900);FX.querySelectorAll('.bub').forEach(e=>e.remove());parlano.length=0;
+  SND.fischio();bub('Per festeggiare un giro di rum per tutti!',ps[0],1.7);await attendi(900);FX.querySelectorAll('.bub').forEach(e=>e.remove());parlano.length=0;
   for(let k=1;k<=3;k++){ps.forEach(p=>posa(p,'Jump',{loop:false}));await Promise.all(ps.map(p=>anim(320,q=>p.position.y=p.userData.y0f+Math.sin(q*Math.PI)*.7)));ps.forEach(p=>bub(''+k,p,1));SND.tic();await attendi(250)}
   ps.forEach(p=>{p.position.y=p.userData.y0f;posa(p,'Saluto')});FX.querySelectorAll('.bub').forEach(e=>e.remove());parlano.length=0;bub('Mancato, signore!',ps[1],1.7);SND.fischio();await attendi(1200)},
  async GM3(){vicino(.5,0,1,1);const n=naveW('ghiaccio','P',-2,-1.5);dondola(n,.04);const ps=equip(n,['soldato']);const l=lastra(2.2,1.2,1.6);
@@ -883,21 +893,21 @@ const SCENE={
   const go=[];for(let k=0;k<10;k++)go.push(add(new THREE.SphereGeometry(.16,8,6),0xffffff,a.position.x,a.position.y+.6,a.position.z,palco,{k:1.15}));
   await Promise.all(go.map((g,k)=>attendi(k*50).then(()=>arco(g,g.position,v3(.6+(rnd()-.5)*.4,1,.3),.6,400)).then(()=>togli(g))));togli(f);fumo(.6,1,.3,3,.6);posa(a,'Saluto');bub('Spento!',a,1.6);SND.ok();await attendi(1100)},
  async GPA1(t,cr){vicino(2.6,.6,1.2,1);const n=naveW('ghiaccio',t,-.6,0);dondola(n,.04);const ps=equip(n,[...cr,'soldato'].slice(0,2));
-  await affonda(n,ps,{frasi:['Ritirata ordinata!','Un-due!'],ciao:null,relitto:false});ps.forEach(p=>posa(p,'Saluto'));SND.fischio();bub('Un-due! Un-due!',ps[0],1.6);await attendi(1300)},
+  await affonda(n,ps,{frasi:['Ritirata ordinata!','Signorsì!'],ciao:null,relitto:false});ps.forEach(p=>posa(p,'Saluto'));SND.fischio();bub('Sì, signore!',ps[0],1.6);await attendi(1300)},
  async GPA2(t,cr){vicino(3,.5,1.2,1);const n=naveW('ghiaccio',t,-.6,0);dondola(n,.04);const ps=equip(n,[...cr,'soldato'].slice(0,2));const l=lastra(5.8,-1.4,2.6);
   await affonda(n,ps,{barche:[{x:3,z:2,meta:[4.4,.4]}],frasi:['Sulla lastra!','Signorsì!'],ciao:null,relitto:false});
   for(const [k,p] of ps.entries()){posa(p,'Jump',{loop:false});await arco(p,p.position,v3(5.3+k*1.0,.35,-1.4),1.4,450);posa(p,'Saluto')}
   const b=bandierina(6.6,.3,-1.6,0x2f6b3a);b.scale.setScalar(.01);await scala3(b,.01,1,350,eBack);SND.fanfara();bub('Base di ghiaccio!',ps[0],1.6);await attendi(1300)},
  async GGC1(t,cr){vicino(0,0,1.15,1.2);const n=naveW('ghiaccio','G',0,0);dondola(n,.03);const ps=equip(n,['soldato','soldato','soldato']);
   const pl=palla(9,1,4);SND.fiuu();await arco(pl,pl.position,v3(.2,1.2,.3),3,900);togli(pl);SND.boom();esplosione(.2,1.2,.3,1);pow('COLPITA!',v3(-2.5,5,0),-6,'#E53935');ps.forEach(p=>posa(p,'Spaventato',{loop:false}));await attendi(700);
-  SND.fischio();bub('Riparazione! Un-due!',ps[0],1.7);await attendi(700);const ce=cerotto(.2,1.2,.9,.2);ce.scale.setScalar(.01);await scala3(ce,.01,1,250,eBack);
+  SND.fischio();bub('Riparazione!',ps[0],1.7);await attendi(700);const ce=cerotto(.2,1.2,.9,.2);ce.scale.setScalar(.01);await scala3(ce,.01,1,250,eBack);
   for(let k=0;k<4;k++){ps.forEach((p,q)=>{p.position.y=p.userData.y0f+(k%2==q%2?.15:0)});SND.tic();pow(k%2?'DUE!':'UN!',v3(2.8,4.2,0),6);await attendi(330)}ps.forEach(p=>{p.position.y=p.userData.y0f;posa(p,'Saluto')});SND.ok();bub('Riparato, sergente!',ps[1],1.7);await attendi(1100)},
  async GGC2(t,cr){vicino(0,0,1.15,1.2);const n=naveW('ghiaccio','G',0,0);dondola(n,.03);const ps=equip(n,['soldato','soldato']);const b=bandierina(-1.85,.7,0,0x2f6b3a);
   const pl=palla(9,1,4);SND.fiuu();await arco(pl,pl.position,v3(-1.85,1.4,0),3,900);togli(pl);SND.boom();esplosione(-1.85,1.4,0,.8);pow('COLPITA!',v3(-2.5,5,0),-6,'#E53935');
   await arco(b,b.position,v3(4,0,1.5),2,700,{spin:3});togli(b);spruzzo(4,1.5,.5);SND.splash();ps.forEach(p=>posa(p,'Spaventato',{loop:false}));await attendi(500);
   bub('La bandiera!',ps[0],1.7);await attendi(700);const b2=bandierina(-1.85,-1,0,0x2f6b3a);SND.fanfara();await muovi(b2,b2.position,v3(-1.85,.7,0),1100,eOut);ps.forEach(p=>posa(p,'Saluto'));bub('Alzabandiera!',ps[1],1.7);await attendi(1200)},
  async GGA1(t,cr){vicino(2.4,.6,1.3,1.2);const n=naveW('ghiaccio','G',0,0);dondola(n,.03);const ps=equip(n,['soldato','soldato','soldato']);
-  await affonda(n,ps,{barche:[{x:-1.6,z:1.9,meta:[-2.2,2]},{x:3,z:2,meta:[5,3]}],frasi:['In fila!','Un-due!','Signorsì!'],ciao:null,relitto:false});
+  await affonda(n,ps,{barche:[{x:-1.6,z:1.9,meta:[-2.2,2]},{x:3,z:2,meta:[5,3]}],frasi:['In fila!','Agli ordini!','Signorsì!'],ciao:null,relitto:false});
   ps.forEach(p=>posa(p,'Saluto'));SND.fischio();await attendi(300);osc('triangle',523,523,.3,.15);osc('triangle',392,392,.5,.15,.32);bub('Arrivederci!',ps[0],1.6);await attendi(1400)},
  async GGA2(t,cr){vicino(3,.4,1.3,1.2);const n=naveW('ghiaccio','G',-.5,0);dondola(n,.03);const ps=equip(n,['soldato','soldato']);const l=lastra(5.8,-1.3,3);
   await affonda(n,ps,{barche:[{x:3,z:2,meta:[4.2,.6]}],frasi:['Alla lastra!','Brrr!'],ciao:null,relitto:false});
@@ -908,7 +918,7 @@ const SCENE={
   const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(3,0,1.6),4,850);togli(pl);SND.splash();vapore(3,1.6);await attendi(300);await balloRobot(ps,['BIP BOP! Mancato!','Bip!'])},
  async VM2(){vicino(0,0,1,1);const n=naveW('vulcano','G',-1.5,-1.5);dondola(n,.03);const ps=equip(n,['robot','robot']);
   const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(2.4,0,1.8),4,850);togli(pl);SND.splash();vapore(2.4,1.8);pow('MANCATO!',v3(0,4.6,0),-6);
-  bub('Calcolo… calcolo…',ps[0],1.6);for(let k=0;k<6;k++){SND.bip();await attendi(220)}bub('Mancato al 100%!',ps[0],1.6);await balloRobot(ps,['Bip bip!','Bop!'],1200)},
+  bub('Calcolo… calcolo…',ps[0],1.6);for(let k=0;k<6;k++){SND.bip();await attendi(220)}bub('Mancato, errore mio!',ps[0],1.6);await balloRobot(ps,['Bip!','Bop!'],1200)},
  async VM3(){vicino(.5,0,1,1);const n=naveW('vulcano','P',-1.8,-1.5);dondola(n,.04);const ps=equip(n,['robot']);const a=ps[0];
   const pl=palla(8,2,4);SND.fiuu();await arco(pl,pl.position,v3(2.6,0,1.4),4,850);togli(pl);SND.splash();vapore(2.6,1.4);pow('MANCATO!',v3(3,4.6,0),-6);
   SND.raggio();await anim(1100,k=>a.rotation.y=.3+eIO(k)*Math.PI*6);a.rotation.y=.3;stelle(a,1.3);bub('Testa che gira! Bip!',a,1.5);await balloRobot(ps,['Bip bop!'],1000)},
@@ -924,7 +934,7 @@ const SCENE={
 
   await distruggi(n,ps,{senzaColpo:true,razzi:true,barche:[{x:4.4,z:1.8,meta:[5.8,2.4]}],frasi:['Bip bop!','Via, via!'],ciao:null});bub('Bip bop, ciao!',ps[0],1.4);await attendi(1100)},
  async VPA2(t,cr){vicino(2.4,.6,1.2,1);const n=naveW('vulcano',t,-.4,0);dondola(n,.04);const ps=equip(n,[...cr,'robot'].slice(0,2));
-  await affonda(n,ps,{frasi:['Bip! Evacuare!','Bop!'],ciao:null,relitto:false});bub('Modalità turbo!',ps[0],1.6);SND.bip();await attendi(600);bub('Ciao! Bip bip!',ps[1],1.6);await attendi(1100)},
+  await affonda(n,ps,{frasi:['Bip! Evacuare!','Bop!'],ciao:null,relitto:false});bub('Modalità turbo!',ps[0],1.6);SND.bip();await attendi(600);bub('Ciao! Bip!',ps[1],1.6);await attendi(1100)},
  async VGC1(t,cr){vicino(0,0,1.15,1.2);const n=naveW('vulcano','G',0,0);dondola(n,.03);const ps=equip(n,['robot','robot']);
   const pl=palla(9,1,4);SND.fiuu();await arco(pl,pl.position,v3(.2,1.1,.3),3,900);togli(pl);SND.boom();esplosione(.2,1.1,.3,1);pow('COLPITA!',v3(-2.5,5,0),-6,'#E53935');
   scintille(.2,1.2,.3);molle(.2,1.2,.3);ps.forEach(p=>posa(p,'Spaventato',{loop:false}));await attendi(700);bub('Errore! Errore!',ps[0],1.6);for(let k=0;k<4;k++){SND.bip();await attendi(200)}
@@ -977,7 +987,7 @@ const SCENE={
   // la bandiera pirata va sulla tua nave
   nuovoPalco();vicino(0,0,1,1.5);const m=mia('G',0,0);dondola(m);const cb=P_('capitano',-.5,1.0,.3,{blu:true});posa(cb,'Yes');const fl=N_('flag-pirate-pennant',.6,-3,0,2,{asse:'y'});
   await muovi(fl,fl.position,v3(.6,1.9,0),1200,eBack);coriandoli();SND.fanfara();await attendi(1600)},
- async SCONFITTA(){vicino(0,0,1.3,1.2);const n=naveG(0,0);dondola(n,.03);for(let k=0;k<4;k++)dopo(k*260,()=>{SND.boom();esplosione((k-1.5)*1.7,.9+k%2*.4,-1.2,.5);fumo((k-1.5)*1.7,1.6,-1.2,5,.8)});scuoti(900,.7);ruota(n,'z',0,.35,1100,eIn);const ps=['capitano','anne','henry','mako','predone','cavaliere'].map((p,k)=>P_(p,[-2.6,-1.6,-.6,.4,1.4,2.4][k],1.25,.4,{alt:1.35}));ps.forEach((p,k)=>{posa(p,'Esulta');ballano(p,.25,1+k*.2)});ps.forEach((p,k)=>dopo(k*500,()=>bub(['Ah ah ah!','Ih ih ih!','Mmm, ah ah.','Shhh… ah ah.','Ih ih ih ih!','Ah ah ah ah!'][k],p,2.2)));
+ async SCONFITTA(){vicino(0,0,1.3,1.2);const n=naveG(0,0);dondola(n,.03);for(let k=0;k<4;k++)dopo(k*260,()=>{SND.boom();esplosione((k-1.5)*1.7,.9+k%2*.4,-1.2,.5);fumo((k-1.5)*1.7,1.6,-1.2,5,.8)});scuoti(900,.7);ruota(n,'z',0,.35,1100,eIn);const ps=['capitano','anne','henry','mako','predone','cavaliere'].map((p,k)=>P_(p,[-2.6,-1.6,-.6,.4,1.4,2.4][k],1.25,.4,{alt:1.35}));ps.forEach((p,k)=>{posa(p,'Esulta');ballano(p,.25,1+k*.2)});ps.forEach((p,k)=>dopo(k*500,()=>bub(['Ah ah ah!','Ih ih ih!','Che bello!','Shhh… ah ah.','Ih ih ih ih!','Ah ah ah ah!'][k],p,2.2)));
   pow('AH AH AH!',[640,120],0);SND.risata();suonoFile('sconfitta',.6,'sconfitta');parla(frase('ritenta'));await attendi(2200)},
 };
 function coriandoli(){const cols=['#FFC300','#E53935','#2FA84F','#3f7fe0','#F08A24'];for(let i=0;i<70;i++){const x0=rnd()*W,v=.5+rnd(),r=rnd()*720;const c=el('coriandolo','',[x0,-20],FX,`background:${cols[i%5]}`);anim(2200,k=>{c.style.top=(-20+k*860*v)+'px';c.style.left=(x0+Math.sin(k*8+i)*40)+'px';c.style.transform=`rotate(${r*k}deg)`})}}
@@ -1010,8 +1020,8 @@ function ambiente(m){const R=(a,b)=>a+rnd()*(b-a),col={ghiaccio:0xFFFFFF,vulcano
     else if(m=='vulcano'){q.position.y+=dt*1.3*v;q.position.x+=Math.sin(ora/500+q.userData.k)*dt*.4;if(q.position.y>9)q.position.y=0}
     else{q.position.y+=Math.sin(ora/900+q.userData.k)*dt*.5;q.position.x+=Math.cos(ora/1100+q.userData.k)*dt*.5}}})}
 // ---- animazioni: 5 per mondo (clic ×2, quando colpiscono, quando mancano, quando sono colpiti)
-const FRASI={capitano:{clic:'Chi osa toccare il capitano?',colpisce:'Preso! Che mira da capitano!',manca:'Bah! Il cannone è storto!'},anne:{clic:'Ih ih ih! Mi fai solletico, ciurma!',colpisce:'Ih ih! Centro perfetto, ciurma!',manca:'Ih ih ih! Acqua!'},henry:{clic:'Mmm… lasciami dormire, mozzo…',colpisce:'Mmm… non male, non male, mozzo.',manca:'Mmm… ai miei tempi, mozzo…'},mako:{clic:'Shhh… c\'è un tesoro qui.',colpisce:'Shhh… preso, ma piano, ciurma.',manca:'Shhh… splash… mancato.'},predone:{clic:'Ciao! Io pulisco il ponte!',colpisce:'Evviva! L\'ho visto io!',manca:'Ops! Ho starnutito!'},cavaliere:{clic:'Ciao ciao ciao, come stai?',colpisce:'Colpito colpito colpito, sì!',manca:'Mancato mancato, che peccato!'},
-  soldato:{clic:'Signorsì, sergente!',colpisce:'In fila! Un-due!',manca:'Cappello caldo!',colpito:'Un-due! Un-due!'},robot:{clic:'Bip! Scintille!',colpisce:'Bip bop bip!',manca:'Testa a trottola!',colpito:'Bzzz… riavvio!'},alieno:{clic:'Glip glop, ciao!',colpisce:'Luci colorate! Glip!',manca:'Pfff! Mi gonfio!',colpito:'Ooooh, la luna!'}};
+const FRASI={capitano:{clic:'Chi osa toccare il capitano?',colpisce:'Preso! Che mira da capitano!',manca:'Bah! Il cannone è storto!'},anne:{clic:'Ih ih ih! Mi fai solletico, ciurma!',colpisce:'Ih ih! Centro perfetto, ciurma!',manca:'Ih ih ih! Acqua!'},henry:{clic:'Mmm… lasciami dormire, mozzo…',colpisce:'Mmm… non male, non male, mozzo.',manca:'Mmm… ai miei tempi, mozzo…'},mako:{clic:'Shhh… c\'è un tesoro qui.',colpisce:'Shhh… preso, ma piano, ciurma.',manca:'Shhh… splash… mancato.'},predone:{clic:'Ciao! Io pulisco il ponte!',colpisce:'Evviva! L\'ho visto io!',manca:'Splash! Palla in acqua!'},cavaliere:{clic:'Ciao ciao ciao, come stai?',colpisce:'Colpito colpito colpito, sì!',manca:'Mancato mancato, che peccato!'},
+  soldato:{clic:'Signorsì, sergente!',colpisce:'In fila!',manca:'Cappello caldo!',colpito:'Ahi, il mio elmetto!'},robot:{clic:'Bip! Scintille!',colpisce:'Bip bop bip!',manca:'Testa a trottola!',colpito:'Bzzz… riavvio!'},alieno:{clic:'Glip glop, ciao!',colpisce:'Luci colorate! Glip!',manca:'Pfff! Ha mancato la mia astronave!',colpito:'Ooooh, la luna!'}};
 const F=(p,t)=>{const v=(FRASI[p.userData.chi]||{})[t];return Array.isArray(v)?v[variaDa('F'+p.userData.chi+t,v)]:(v||'')};
 async function girati(p,giri,ms){const r0=p.rotation.y;await anim(ms,k=>p.rotation.y=r0+eIO(k)*Math.PI*2*giri);p.rotation.y=r0}
 async function saltelli(p,n,alt,ms,inc=0){const y0=p.position.y;for(let i=0;i<n;i++){await anim(ms,k=>{p.position.y=y0+Math.sin(k*Math.PI)*alt;p.rotation.z=inc});SND.passo()}p.position.y=y0;p.rotation.z=0}
@@ -1027,7 +1037,7 @@ const GAGS={
    async p=>{bub('Brrr, che freddo!',p,1.7);await trema(p,1500,.1)}],
   colpisce:async(p,ps)=>{SND.fischio();bub(F(p,'colpisce'),p,1.7);const zs=ps.map(q=>q.position.z);await anim(500,k=>ps.forEach((q,i)=>q.position.z=zs[i]+eOut(k)*.9));await attendi(300);await anim(400,k=>ps.forEach((q,i)=>q.position.z=zs[i]+.9*(1-k)))},
   manca:async p=>{bub(F(p,'manca'),p,1.7);fumo(p.position.x,p.position.y+1.2,p.position.z+.4,3,.4);SND.neve();await anim(1200,k=>p.rotation.x=Math.sin(k*Math.PI)*.35)},
-  colpito:async(p,ps)=>{for(let i=0;i<4;i++){bub(i%2?'Due!':'Un!',ps[0],1.7);SND.tic();await anim(400,k=>ps.forEach(q=>q.scale.y=1-Math.sin(k*Math.PI)*.25))}ps.forEach(q=>q.scale.y=1)}},
+  colpito:async(p,ps)=>{for(let i=0;i<4;i++){SND.tic();await anim(400,k=>ps.forEach(q=>q.scale.y=1-Math.sin(k*Math.PI)*.25))}ps.forEach(q=>q.scale.y=1)}},
  vulcano:{clic:[async p=>{bub(F(p,'clic'),p,1.6);scintille(p.position.x,p.position.y+1.3,p.position.z);await attendi(500);scintille(p.position.x,p.position.y+1.3,p.position.z);await attendi(500)},
    async p=>{bub('Mi scaldo… bip!',p,1.6);for(let i=0;i<2;i++){fumo(p.position.x-.2,p.position.y+1.3,p.position.z,3,.5);await attendi(450)}await anim(900,k=>p.rotation.z=Math.sin(k*18)*.15);p.rotation.z=0}],
   colpisce:async p=>{bub(F(p,'colpisce'),p,1.6);const y0=p.position.y;for(let i=0;i<6;i++){p.rotation.y+=P2;p.position.y=y0+(i%2?.12:0);SND.bip();await attendi(200)}p.position.y=y0},
@@ -1042,7 +1052,27 @@ const GAGS={
 async function gagFinale(nome){if(['VITTORIA','SCONFITTA','VETRINA'].includes(nome))return;const m=mondoScena,ps=PERS.filter(p=>p.parent&&!p.userData.giu&&p.userData.chi!='pappa');if(!ps.length)return;
   const base=(m!='baia'&&/^[GVN][MPG]/.test(nome))?nome.slice(1):nome;if(/A\d*$/.test(base))return;
   const tipo=base[0]=='M'?'manca':base[0]=='K'?'colpisce':'colpito',f=GAGS[m]&&GAGS[m][tipo];if(!f)return;
-  const p=ps[Math.floor(rnd()*ps.length)];await f(p,ps)}
+  const p=ps[Math.floor(rnd()*ps.length)];await f(p,ps);
+  // ogni tanto una vignetta MUTA (Valerio 9/12/2026: «altre vignette non parlate, tipo Marinaio d'acqua dolce»): 3 immagini, nessuna parola, solo gesti e rumore buffo
+  if(VIGN[m]&&(++nVig%3==0)){const q=ps[Math.floor(rnd()*ps.length)];window.vignetteLog=(window.vignetteLog||0)+1;await VIGN[m](q)}}
+let nVig=0;
+// vignette mute del pirata imbranato: una per mondo, tre immagini (prima / guaio / dopo), mai fumetti né voci
+const VIGN={
+ baia:async p=>{{const n=FR.vigBaia[0];bub(n,p,2.4);parla(n)}const sc=grp(p.position.x+.7,p.position.y,p.position.z+.3,palco);add(new THREE.CylinderGeometry(.18,.22,.9,10),0x333333,0,.35,0,sc,{line:false});
+   await anim(1000,k=>{sc.rotation.z=Math.sin(k*20)*.08;p.rotation.x=Math.sin(k*20)*.1});SND.tic();await attendi(250);
+   SND.boom();fumo(sc.position.x,sc.position.y+.9,sc.position.z,5,.7);p.rotation.x=-.5;stelle(p,1.6);await attendi(700);
+   p.rotation.x=0;SND.ok();await anim(800,k=>p.rotation.x=Math.sin(k*Math.PI)*.8);togli(sc)},
+ ghiaccio:async p=>{{const n=FR.vigGhiaccio[0];bub(n,p,2.4);parla(n)}const x0=p.position.x;SND.fischio();await anim(500,k=>{p.position.x=x0+eOut(k)*3.4;p.rotation.z=-.5*Math.sin(k*Math.PI)});
+   SND.neve();await anim(700,k=>p.rotation.x=Math.sin(k*22)*.25);p.rotation.x=0;SND.glip();await attendi(300);
+   await muovi(p,p.position,v3(x0,p.position.y,p.position.z),700);posa(p,'Saluto');SND.ok();await attendi(500)},
+ vulcano:async p=>{{const n=FR.vigVulcano[0];bub(n,p,2.4);parla(n)}const sc=grp(p.position.x-.6,p.position.y,p.position.z+.3,palco);add(new THREE.CylinderGeometry(.03,.03,1.1,6),0x6b3f1f,0,.7,0,sc,{line:false});
+   for(let i=0;i<2;i++){fumo(sc.position.x,sc.position.y+1.2,sc.position.z,3,.4);SND.bip();await attendi(500)}
+   scintille(p.position.x,p.position.y+1.3,p.position.z);SND.glip();await saltelli(p,3,.7,220);await girati(p,2,900);togli(sc);SND.pfff();await attendi(400)},
+ notte:async p=>{{const n=FR.vigNotte[0];bub(n,p,2.4);parla(n)}const x0=p.position.x,z0=p.position.z,fi=add(new THREE.SphereGeometry(.12,8,6),0xFFE14F,0,1.9,0,p,{line:false}),sec=grp(x0+1.4,p.position.y,z0,palco);add(new THREE.IcosahedronGeometry(.25,0),0x9aa3ad,0,.17,0,sec,{line:false});
+   SND.pfff();await anim(500,k=>fi.scale.setScalar(1-k));togli(fi);await attendi(300);
+   await anim(600,k=>{p.position.x=x0+k*1.4;p.rotation.z=-k*.2});SND.pop();p.rotation.z=0;
+   togli(sec);const bk=add(new THREE.IcosahedronGeometry(.25,0),0x9aa3ad,0,2.1,0,p,{line:false});stelle(p,1.6);await attendi(900);togli(bk);
+   await muovi(p,p.position,v3(x0,p.position.y,z0),600)}};
 // toccare un personaggio durante la scena lo fa muovere (animazione «al clic» del suo mondo)
 addEventListener('pointerdown',ev=>{if(!palco||!G.scenaInCorso)return;mettiNdc(ev);const ha=ray.intersectObjects(ANIM.map(q=>q.o).filter(o=>o.parent),true)[0];if(ha){let o=ha.object;while(o&&!(o.userData&&o.userData.animale))o=o.parent;const an=ANIM.find(q=>q.o===o);if(an){versoAnimale(an);return}}if(!PERS.length)return;const hit=ray.intersectObjects(PERS,true)[0];if(!hit)return;let o=hit.object;while(o&&!(o.userData&&o.userData.chi))o=o.parent;if(!o||o.userData.occ)return;
   const lista=GAGS[mondoScena]&&GAGS[mondoScena].clic;if(!lista)return;o.userData.occ=1;lista[Math.floor(Math.random()*lista.length)](o,PERS.filter(p=>p.parent)).catch(()=>{}).then(()=>o.userData.occ=0)});
@@ -1098,21 +1128,22 @@ const FMAP={boom:'boom',coro:'coro',applauso:'applauso',attesa:'attesa',crack:'c
 const chiaveSplash=()=>({ghiaccio:'splash_ghiaccio',vulcano:'splash_vulcano',notte:'splash_notte'})[mondoScena]||'splash';
 Object.keys(SND).forEach(k=>{if(k=='verso')return;const f=SND[k];SND[k]=(...a)=>{const ch=k=='splash'?chiaveSplash():k=='neve'?'splash_ghiaccio':k=='plop'?'splash_vulcano':k=='pfff'?'splash_notte':FMAP[k];if(ch&&suonoFile(ch,.8,k))return;const v=variaDa('s_'+k,VARI);window.suoniLog.push({e:k,v});const o=PIT;PIT=VARI[v];try{return f(...a)}finally{PIT=o}}});
 const FR={colpito:['Colpito!','Preso!','Bel colpo!','Centro!','Toccato!','Boom, preso!'],affondato:['Affondato!','Nave a picco!','Giù a fondo!','Glub glub, sparita!','Una in meno!'],mancato:['Mancato!','Acqua!','Splash, per poco!','Quasi!','Ritenta!','Bum… in mare!'],
- bravo:['Bravo!','Giusto!','Esatto!','Che bravo!','Proprio così!'],quasi:['Quasi!','Ci sei vicino!','Guarda bene!','Riprova con calma!'],vinto:['Hai vinto! Bravissimo!','Evviva, hai vinto tu!','Che campione!','Vittoria, vittoria!'],ritenta:['Ritenta! Ce la fai!','Dai, ancora una volta!','Non mollare!','Quasi, riprova!'],
+ bravo:['Bravo!','Giusto!','Esatto!','Che bravo!','Così si fa, bucaniere!'],quasi:['Quasi!','Ci sei vicino!','Guarda bene!','Riprova con calma!'],vinto:['Hai vinto! Bravissimo!','Evviva, hai vinto tu!','Che campione!','Vittoria, vittoria!'],ritenta:['Ritenta! Ce la fai!','Dai, ancora una volta!','Non mollare!','Quasi, riprova!'],
+ vigBaia:['Ops! Il cannone ha sparato da solo!'],vigGhiaccio:['Attento ai pinguini!'],vigVulcano:['Fa caldo da queste parti!'],vigNotte:['Fate largo, Marziani!'],
  attesa:['Allora, tocca a te!','Dove spari adesso?','Pensaci bene…','Pronti al cannone?','Mira bene!']};
 const frase=k=>FR[k][variaDa('fr'+k,FR[k])];
-{const E={capitano:{clic:['Giù le mani dal cappello!','Arrr, cosa vuoi, ragazzo?'],colpisce:['Arrr, in pieno!','Cannonata da capitano!'],manca:['Per mille balene!','Il mare si è spostato!']},
+{const E={capitano:{clic:['Giù le mani dal cappello!','Arrr, cosa vuoi, ragazzo?'],colpisce:['Arrr, in pieno!','Cannonata da capitano!','Perdinci, questa era bella'],manca:['Per mille balene!','Il mare si è spostato!']},
  anne:{clic:['Ih ih! Che solletico, ciurma!','Ehi, mi fai ridere, ciurma!'],colpisce:['Ih ih ih! Evviva, ciurma!','Preso, preso, ciurma!'],manca:['Ih ih! Splash!','Ops, che pasticcio, ciurma!']},
  henry:{clic:['Mmm… cinque minuti ancora…','Ronf… eh? Chi è, mozzo?'],colpisce:['Mmm… bravo, ragazzo.','Mmm… così si fa, mozzo.'],manca:['Mmm… pazienza, mozzo.','Mmm… troppo vento.']},
  mako:{clic:['Shhh… silenzio, ciurma!','Shhh… ho sentito un rumore.'],colpisce:['Shhh… preso, ciurma!','Shhh… bel colpo, ciurma.'],manca:['Shhh… acqua.','Shhh… per poco, ciurma.']},
- predone:{clic:['Pulisco, pulisco!','Che bel ponte lucido!'],colpisce:['Hurrà! Preso!','Evviva il capitano!'],manca:['Ops! Ho starnutito, scusate!','Ops, mi è scappato!']},
+ predone:{clic:['Pulisco, pulisco!','Che bel ponte lucido!'],colpisce:['Hurrà! Preso!','Evviva il capitano!'],manca:['Splash! Hai bagnato i pesci!','Plof! Che bagno ai pesci!']},
  cavaliere:{clic:['Salve, salve, salve!','Onore al mare!'],colpisce:['Per l\'onore, colpito!','Evviva, evviva!'],manca:['Che sfortuna, che sfortuna!','Mancato, per bacco!']},
- soldato:{clic:['Agli ordini!','Sì, signore!'],colpisce:['Fuoco, centro!','Ben fatto, sergente!'],manca:['Fuori bersaglio!','Riproviamo, signore!'],colpito:['Un-due! Colpito!','Ahi, il mio elmetto!']},
+ soldato:{clic:['Agli ordini!','Sì, signore!'],colpisce:['Fuoco, centro!','Ben fatto, sergente!'],manca:['Fuori bersaglio!','Riproviamo, signore!'],colpito:['Colpito!','Ahi, il mio elmetto!']},
  robot:{clic:['Bip! Ciao umano!','Bzzz, sto caricando!'],colpisce:['Bip bop! Bersaglio!','Calcolo perfetto!'],manca:['Errore! Bzzz!','Bip? Ricalcolo!'],colpito:['Bzzz… scintille!','Bip! Sistema in tilt!']},
  alieno:{clic:['Che bella risata aliena! Ciao!','Glip! Che cosa sei?'],colpisce:['Glip glop, bersaglio!','Luci! Luci! Glip!'],manca:['Glop… sbadato!','Pfff! Per poco!'],colpito:['Ooooh, che botto!','Glip! Ahi ahi!']}};
  for(const c in E)for(const t in E[c])FRASI[c][t]=[FRASI[c][t],...E[c][t]]}
 // voci dei pirati e degli altri personaggi durante il tiro (Valerio 8/12/2026: «quando fai centro si deve sentire un pirata che urla aiuto, mi ha preso… quando lanci la palla di cannone, palla in arrivo»)
-{const N={"capitano": {"lancio": ["Fuoco, ciurma, palla in arrivo!", "Ehm… ciurma, palla in arrivo!"], "preso": ["Per mille balene, mi hanno preso!", "Il mio cappello! Aiuto!"], "affonda": ["Tutti in acqua, ciurma! Che freddo!"], "beffa": ["Bah! Hai la mira di un granchio!", "Non ci hai presi, marinaio d'acqua dolce!"]}, "anne": {"lancio": ["Ih ih! Cannonata in arrivo!", "Attenti, ciurma, parte il cannone!"], "preso": ["Ih ih! Ahia, mi hanno preso, ciurma!", "Ih ih ih! Che solletico di cannone!"], "affonda": ["Ih ih! Che bel bagnetto!"], "beffa": ["Ih ih! Riprova, mozzo!", "Ih ih! Quelli sono pesci, non pirati!"]}, "predone": {"lancio": ["Occhio, ciurma, arriva la palla!", "Uuh, che botto di cannone in arrivo!"], "preso": ["Arrr, aiuto! Mi hanno preso!", "Mille mari in tempesta, mi hanno preso!", "Per tutte le sirene, che botto, ciurma!"], "affonda": ["Aiuto, affondiamo! Glub glub!"], "beffa": ["Non ci hai presi, marinaio d'acqua dolce!", "Hai mirato ai pesci! Che fai, stai pescando?", "Arrr, riprova, mozzo!", "Arrr, hai la mira di un granchio cieco!", "Stai pescando o stai sparando?"]}, "cavaliere": {"lancio": ["Attenzione, palla in arrivo!", "Palla in arrivo! Tutti giù!"], "preso": ["Oh mio Dio, questa vita non fa per me, mi prendo una vacanza!", "Per l'onore! Ahi ahi ahi!", "Era meglio se facevo il pasticciere!"], "affonda": ["Si va a fondo! Aiuto!"], "beffa": ["Mancato, mancato! Evviva!", "Un altro errore e ti mandano a lavare il ponte!", "Hai mirato ai pesci, bravo!"]}, "henry": {"preso": ["Mmm… ahi! Il galeone! Mi hanno preso!", "Che bella dormita sul ponte… arrr, lasciatemi qui.", "Ai miei tempi le palle di cannone erano più piccole!"], "affonda": ["Mmm… che bagno, aiuto!"], "beffa": ["Arrr, mancato, mozzo.", "Torna a pescare, mozzo!", "Hai sbagliato mare, ragazzo!"]}, "soldato": {"preso": ["Aiuto, sergente! Mi hanno preso!", "Era meglio se facevo il gelataio!", "Ahi, che male! Mamma!", "Questa vita non fa per me, vado alle Hawaii!"], "affonda": ["Il sottomarino va giù! Aiuto!", "Brr, che freddo qui sotto!"], "beffa": ["Mancato, sergente!", "Stai pescando sul ghiaccio?", "Hai bisogno di un paio di occhiali!", "Provaci di nuovo, soldato!"]}, "robot": {"preso": ["Bzzz! Aiuto! Mi hanno preso!", "Bip! Errore! Aiuto, aiuto!", "Era meglio se facevo il frullatore!", "Bip! Mi prendo una vacanza in garage!"], "affonda": ["Bzzz… affondo… aiuto!"], "beffa": ["Bip! Mancato!", "Bip! Ti serve un aggiornamento!", "Provaci di nuovo, umano!", "Hai mirato al nulla, umano!"]}, "alieno": {"preso": ["Glip! Aiuto! Mi hanno preso!", "Glop! Mi hanno beccato!", "Era meglio se restavo su Marte!", "Glip! Mi prendo una vacanza sulla luna!"], "affonda": ["Glip! Cadiamo! Aiuto!"], "beffa": ["Non mi hai preso!", "Glip! Forse ti servono gli occhiali!", "Provaci di nuovo, terrestre!", "Hai mirato alla luna, terrestre!"]}};
+{const N={"capitano": {"lancio": ["Fuoco, ciurma, palla in arrivo!", "Ehm… ciurma, palla in arrivo!"], "preso": ["Per mille balene, mi hanno preso!", "Il mio cappello! Aiuto!"], "affonda": ["Tutti in acqua, ciurma! Che freddo!"], "beffa": ["Bah! Hai la mira di un granchio!", "Non ci hai presi, marinaio d'acqua dolce!"]}, "anne": {"lancio": ["Ih ih! Cannonata in arrivo!", "Attenti, ciurma, parte il cannone!"], "preso": ["Ahia, mi hanno preso, ciurma!", "Ih ih ih! Che solletico di cannone!"], "affonda": ["Ih ih! Che bel bagnetto!"], "beffa": ["Ih ih! Riprova, mozzo!", "Ih ih! Quelli sono pesci, non pirati!"]}, "predone": {"lancio": ["Occhio, ciurma, arriva la palla!", "Uuh, che botto di cannone in arrivo!"], "preso": ["Arrr, aiuto! Mi hanno preso!", "Mille mari in tempesta, mi hanno preso!", "Per tutte le sirene, che botto, ciurma!"], "affonda": ["Aiuto, affondiamo! Glub glub!"], "beffa": ["Non ci hai presi, marinaio d'acqua dolce!", "Hai mirato ai pesci! Che fai, stai pescando?", "Arrr, riprova, mozzo!", "Arrr, hai la mira di un granchio cieco!", "Stai pescando o stai sparando?"]}, "cavaliere": {"lancio": ["Attenzione, palla in arrivo!", "Palla in arrivo! Tutti giù!"], "preso": ["Oh mio Dio, questa vita non fa per me, mi prendo una vacanza!", "Per l'onore! Ahi ahi ahi!", "Era meglio se facevo il pasticciere!"], "affonda": ["Si va a fondo! Aiuto!"], "beffa": ["Mancato, mancato! Evviva!", "Un altro errore e ti mandano a lavare il ponte!", "Hai mirato ai pesci, bravo!"]}, "henry": {"preso": ["Mmm… ahi! Il galeone! Mi hanno preso!", "Che bella dormita sul ponte… arrr, lasciatemi qui.", "Ai miei tempi le palle di cannone erano più piccole!"], "affonda": ["Lascio tutto al mio pappagallo"], "beffa": ["Arrr, mancato, mozzo.", "Torna a pescare, mozzo!", "Hai sbagliato mare, ragazzo!"]}, "soldato": {"preso": ["Aiuto, sergente! Mi hanno preso!", "Era meglio se facevo il gelataio!", "Ahi, che male! Mamma!", "Questa vita non fa per me, vado alle Hawaii!"], "affonda": ["Il sottomarino va giù! Aiuto!", "Brr, che freddo qui sotto!"], "beffa": ["Mancato, sergente!", "Stai pescando sul ghiaccio?", "Hai bisogno di un paio di occhiali!", "Provaci di nuovo, soldato!"]}, "robot": {"preso": ["Bzzz! Aiuto! Mi hanno preso!", "Bip! Errore! Aiuto, aiuto!", "Era meglio se facevo il frullatore!", "Bip! Mi prendo una vacanza in garage!"], "affonda": ["Bzzz… affondo… aiuto!"], "beffa": ["Bip! Mancato!", "Bip! Ti serve un aggiornamento!", "Provaci di nuovo, umano!", "Hai mirato al nulla, umano!"]}, "alieno": {"preso": ["Glip! Aiuto! Mi hanno preso!", "Glop! Mi hanno beccato!", "Era meglio se restavo su Marte!", "Glip! Mi prendo una vacanza sulla luna!"], "affonda": ["Glip! Cadiamo! Aiuto!"], "beffa": ["Non mi hai preso!", "Glip! Forse ti servono gli occhiali!", "Provaci di nuovo, terrestre!", "Hai mirato alla luna, terrestre!"]}};
  for(const c in N)for(const t in N[c])(FRASI[c]=FRASI[c]||{})[t]=N[c][t]}
 const SCR={"baia": ["predone", "henry", "cavaliere", "anne", "capitano"], "ghiaccio": ["soldato"], "vulcano": ["robot"], "notte": ["alieno"]};
 function grida(chi,ev){const a=FRASI[chi]&&FRASI[chi][ev];if(!a||!a.length)return Promise.resolve();const t=a[variaDa('G'+chi+ev,a)];
@@ -1127,10 +1158,10 @@ let gridaEl=null,codaGrida=Promise.resolve(),gridaIn=0;
 
 
 
-Object.assign(window,{SND,FR,frase,F,audio,FRASI,grida});
+Object.assign(window,{testAssi:()=>testAssi(),SND,FR,frase,F,audio,FRASI,grida});
 let ultimoGesto=Date.now(),nAtt=0;addEventListener('pointerdown',()=>{ultimoGesto=Date.now();nAtt=0},true);
 // se il bambino aspetta troppo, un pirata spunta da destra (solo busto, in obliquo) e dice «Datti una mossa, filibustiere!» con la voce (oltre al fumetto) (Valerio 8/12/2026)
-FRASI.capitano.sollecito=['Datti una mossa, filibustiere!'];
+FRASI.capitano.sollecito=['Datti una mossa, filibustiere!','Spara, pirata!'];
 const PIRATA_BUSTO="<svg width='260' height='300' viewBox='0 0 260 300'><path d='M10 300Q20 190 90 175L170 175Q240 190 250 300Z' fill='#B3322B' stroke='#1b1b1b' stroke-width='6' stroke-linejoin='round'/><path d='M100 178L130 250L160 178Z' fill='#F4EAD0' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/><rect x='108' y='150' width='44' height='34' rx='10' fill='#E8B98A' stroke='#1b1b1b' stroke-width='5'/><ellipse cx='130' cy='110' rx='56' ry='54' fill='#E8B98A' stroke='#1b1b1b' stroke-width='6'/><path d='M76 116Q80 190 130 196Q180 190 184 116Q170 150 130 152Q90 150 76 116Z' fill='#5A3A22' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/><ellipse cx='130' cy='140' rx='17' ry='11' fill='#7A1E1E' stroke='#1b1b1b' stroke-width='4'/><circle cx='154' cy='100' r='9' fill='#fff' stroke='#1b1b1b' stroke-width='4'/><circle cx='156' cy='101' r='4' fill='#1b1b1b'/><path d='M96 92L132 112' stroke='#1b1b1b' stroke-width='6' stroke-linecap='round'/><ellipse cx='108' cy='100' rx='15' ry='13' fill='#1b1b1b'/><path d='M138 84Q154 76 172 84' stroke='#1b1b1b' stroke-width='6' fill='none' stroke-linecap='round'/><path d='M20 74Q130 -30 240 74Q130 56 20 74Z' fill='#1b1b1b' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/><path d='M62 70Q130 -4 198 70Q130 54 62 70Z' fill='#2C2C2C'/><circle cx='130' cy='34' r='15' fill='#fff'/><circle cx='124' cy='32' r='3' fill='#1b1b1b'/><circle cx='136' cy='32' r='3' fill='#1b1b1b'/><rect x='124' y='42' width='12' height='5' fill='#1b1b1b'/></svg>";
 function pirataSollecita(){if(window._pir)return;window._pir=1;audio();const t=FRASI.capitano.sollecito[0];
   const w=el('pirata-busto',PIRATA_BUSTO,[1300,90],UI,'position:absolute;z-index:36;pointer-events:none;transform-origin:100% 100%;transform:rotate(-22deg);transition:left 1.1s cubic-bezier(.2,1.4,.4,1)');
@@ -1140,36 +1171,36 @@ function pirataSollecita(){if(window._pir)return;window._pir=1;audio();const t=F
   setTimeout(()=>{f.style.opacity=0;w.style.left='1300px'},4600);setTimeout(()=>{w.remove();f.remove();window._pir=0},6000)}
 window.pirataSollecita=pirataSollecita;
 // SOLO FRASI BUFFE (Valerio 8/12/2026: «le frasi non buffe dobbiamo cancellarle»): restano solo queste; chi non ha frasi per un evento sta zitto
-const FRASI_KEEP=new Set(["Chi osa toccare il capitano?", "Giù le mani dal cappello!", "Preso! Che mira da capitano!", "Cannonata da capitano!", "Bah! Il cannone è storto!", "Il mare si è spostato!", "Fuoco, ciurma, palla in arrivo!", "Ehm… ciurma, palla in arrivo!", "Ih ih! Cannonata in arrivo!", "Attenzione, palla in arrivo!", "Palla in arrivo! Tutti giù!", "Per mille balene, mi hanno preso!", "Il mio cappello! Aiuto!", "Tutti in acqua, ciurma! Che freddo!", "Bah! Hai la mira di un granchio!", "Non ci hai presi, marinaio d'acqua dolce!", "Datti una mossa, filibustiere!", "Ih ih ih! Mi fai solletico, ciurma!", "Ih ih! Che solletico, ciurma!", "Ops, che pasticcio, ciurma!", "Ih ih ih! Che solletico di cannone!", "Ih ih! Che bel bagnetto!", "Ih ih! Quelli sono pesci, non pirati!", "Mmm… lasciami dormire, mozzo…", "Mmm… cinque minuti ancora…", "Ronf… eh? Chi è, mozzo?", "Che bella dormita sul ponte… arrr, lasciatemi qui.", "Ai miei tempi le palle di cannone erano più piccole!", "Mmm… che bagno, aiuto!", "Torna a pescare, mozzo!", "Hai sbagliato mare, ragazzo!", "Shhh… c'è un tesoro qui.", "Shhh… ho sentito un rumore.", "Pulisco, pulisco!", "Che bel ponte lucido!", "Ops! Ho starnutito!", "Ops! Ho starnutito, scusate!", "Ops, mi è scappato!", "Uuh, che botto di cannone in arrivo!", "Mille mari in tempesta, mi hanno preso!", "Per tutte le sirene, che botto, ciurma!", "Aiuto, affondiamo! Glub glub!", "Hai mirato ai pesci! Che fai, stai pescando?", "Arrr, hai la mira di un granchio cieco!", "Stai pescando o stai sparando?", "Oh mio Dio, questa vita non fa per me, mi prendo una vacanza!", "Era meglio se facevo il pasticciere!", "Era meglio se facevo il pasticciere!", "Per l'onore! Ahi ahi ahi!", "Si va a fondo! Aiuto!", "Un altro errore e ti mandano a lavare il ponte!", "Hai mirato ai pesci, bravo!", "Ahi, il mio elmetto!", "Era meglio se facevo il gelataio!", "Ahi, che male! Mamma!", "Questa vita non fa per me, vado alle Hawaii!", "Brr, che freddo qui sotto!", "Il sottomarino va giù! Aiuto!", "Stai pescando sul ghiaccio?", "Hai bisogno di un paio di occhiali!", "Bip! Scintille!", "Bzzz, sto caricando!", "Calcolo perfetto!", "Bip! Sistema in tilt!", "Era meglio se facevo il frullatore!", "Bip! Mi prendo una vacanza in garage!", "Bip! Ti serve un aggiornamento!", "Hai mirato al nulla, umano!", "Glip! Che cosa sei?", "Pfff! Mi gonfio!", "Ooooh, la luna!", "Glop! Mi hanno beccato!", "Era meglio se restavo su Marte!", "Glip! Mi prendo una vacanza sulla luna!", "Glip! Forse ti servono gli occhiali!", "Hai mirato alla luna, terrestre!"]);
+const FRASI_KEEP=new Set(["Spara, pirata!", "Hai provato con l'ippica?", "Soldati, DEFCON 5", "Avrei dovuto fare il pizzaiolo", "Dannazione. Mi serve una vacanza", "Perdinci, questa era bella", "Glop! Sulla Luna sparano meglio!", "Mancato! Torniamo sottocoperta!", "Ih ih! Hai sparato agli scogli!", "In nome di Turing, ci rivedremo!", "Ehi civile, questo è un atto di guerra!", "Brr, sergente, mi si è congelato l'elmetto!", "Ehi civile, adesso l'hai fatta grossa!", "Aiuto, mamma!", "La gamba di legno mi terrà a galla!", "Glub glub, che relax!", "Sto facendo il bagno vestito.", "Mi bagnerò la barba.", "Sono tutta bagnata!", "Facciamo il bagno vestiti!", "Accidenti. Dovevo seguire quel corso di nuoto", "Tutti giù per il tuffo!", "Glip! Portatemi a casa, voglio mamma robot!", "Bip! Mi hai colpito, il mio avvocato ti farà causa!", "Bip! Mi hai rotto i circuiti!", "Brrr, adesso mi si è congelarà il naso!", "Ehi civile, mi hai colpito, parla con il mio avvocato!", "Occhio al botto, bucanieri!", "Questa è grossa, ciurma!", "Bum bum in arrivo!", "Sparate, prima di ora di pranzo!", "Fate largo, Marziani!", "Fa caldo da queste parti!", "Attento ai pinguini!", "Ops! Il cannone ha sparato da solo!", "Così si fa, bucaniere!", "Mi hai colpito, ci vedremo in tribunale!", "Mi hai colpito, ti denuncio con il mio avvocato!", "Ho il cappello tutto storto!", "Ahia, mi hanno preso, ciurma!", "Accidenti, questo colpo mi ha spettinata!", "Chi osa toccare il capitano?", "Giù le mani dal cappello!", "Preso! Che mira da capitano!", "Cannonata da capitano!", "Bah! Il cannone è storto!", "Il mare si è spostato!", "Fuoco, ciurma, palla in arrivo!", "Ehm… ciurma, palla in arrivo!", "Ih ih! Cannonata in arrivo!", "Attenzione, palla in arrivo!", "Palla in arrivo! Tutti giù!", "Per mille balene, mi hanno preso!", "Il mio cappello! Aiuto!", "Tutti in acqua, ciurma! Che freddo!", "Bah! Hai la mira di un granchio!", "Non ci hai presi, marinaio d'acqua dolce!", "Datti una mossa, filibustiere!", "Ih ih ih! Mi fai solletico, ciurma!", "Ih ih! Che solletico, ciurma!", "Ops, che pasticcio, ciurma!", "Ih ih ih! Che solletico di cannone!", "Ih ih! Che bel bagnetto!", "Ih ih! Quelli sono pesci, non pirati!", "Mmm… lasciami dormire, mozzo…", "Mmm… cinque minuti ancora…", "Ronf… eh? Chi è, mozzo?", "Che bella dormita sul ponte… arrr, lasciatemi qui.", "Ai miei tempi le palle di cannone erano più piccole!", "Lascio tutto al mio pappagallo", "Torna a pescare, mozzo!", "Hai sbagliato mare, ragazzo!", "Shhh… c'è un tesoro qui.", "Shhh… ho sentito un rumore.", "Pulisco, pulisco!", "Che bel ponte lucido!", "Splash! Palla in acqua!", "Splash! Hai bagnato i pesci!", "Plof! Che bagno ai pesci!", "Uuh, che botto di cannone in arrivo!", "Mille mari in tempesta, mi hanno preso!", "Per tutte le sirene, che botto, ciurma!", "Aiuto, affondiamo! Glub glub!", "Hai mirato ai pesci! Che fai, stai pescando?", "Arrr, hai la mira di un granchio cieco!", "Stai pescando o stai sparando?", "Oh mio Dio, questa vita non fa per me, mi prendo una vacanza!", "Era meglio se facevo il pasticciere!", "Era meglio se facevo il pasticciere!", "Per l'onore! Ahi ahi ahi!", "Si va a fondo! Aiuto!", "Un altro errore e ti mandano a lavare il ponte!", "Hai mirato ai pesci, bravo!", "Ahi, il mio elmetto!", "Era meglio se facevo il gelataio!", "Ahi, che male! Mamma!", "Questa vita non fa per me, vado alle Hawaii!", "Brr, che freddo qui sotto!", "Il sottomarino va giù! Aiuto!", "Stai pescando sul ghiaccio?", "Hai bisogno di un paio di occhiali!", "Bip! Scintille!", "Bzzz, sto caricando!", "Calcolo perfetto!", "Bip! Sistema in tilt!", "Era meglio se facevo il frullatore!", "Bip! Mi prendo una vacanza in garage!", "Bip! Ti serve un aggiornamento!", "Hai mirato al nulla, umano!", "Glip! Che cosa sei?", "Pfff! Ha mancato la mia astronave!", "Ooooh, la luna!", "Glop! Mi hanno beccato!", "Era meglio se restavo su Marte!", "Glip! Mi prendo una vacanza sulla luna!", "Glip! Forse ti servono gli occhiali!", "Hai mirato alla luna, terrestre!"]);
 for(const c in FRASI)for(const e in FRASI[c]){const v=FRASI[c][e];if(Array.isArray(v)){const n=v.filter(t=>FRASI_KEEP.has(t));if(n.length)FRASI[c][e]=n;else delete FRASI[c][e]}else if(!FRASI_KEEP.has(v))delete FRASI[c][e]}
 // frasi buffe NUOVE per i livelli 3 e 4 (Valerio 8/12/2026: «a livello 3 e 4 il bambino si annoia, le ha già sentite tutte»): chi è colpito parla da sé, chi è mancato si lamenta dell'acqua
 const FRASI_BASE=JSON.parse(JSON.stringify(FRASI));
 const FRASI_LV={3:{
- capitano:{lancio:["Cannone, fai il bravo!","Sparate, prima che mi venga il singhiozzo!"],preso:["Ehi, ero qui solo in vacanza!","Ahi, mi è volata via la benda!"],affonda:["Si bagna il tesoro! Nooo!","Ehi, ero qui solo in vacanza!"],beffa:["Guarda cosa hai fatto, mi hai bagnato tutto!","Ah ah! Hai sparato alle nuvole!"]},
- anne:{lancio:["Occhio al botto, ciurma!","Tappatevi le orecchie, ciurma!"],preso:["Lo sapevo che fare il pirata non era per me!","Ih ih! Ho il cappello tutto storto!"],affonda:["Ih ih! Facciamo il bagno vestiti!","Ih ih! Sono tutta bagnata!"],beffa:["Guarda cosa hai fatto, mi hai bagnato tutta!","Ih ih! Quasi, quasi, quasi!"]},
- predone:{lancio:["Occhio al botto, che mi tremano le scarpe!","Arrr, spara forte, che si sente fino a terra!"],preso:["Ehi, ero qui solo in vacanza!","Arrr, mi è scappata la benda!","Lo sapevo che fare il pirata non era per me!"],affonda:["Arrr, il mio tesoro galleggia!","Glub glub, che vacanza!"],beffa:["Guarda cosa hai fatto, mi hai bagnato tutto!","Hai colpito solo l'acqua, mozzo!","Splash! Che spreco di cannonate!"]},
- cavaliere:{lancio:["Fate largo, arriva la cannonata!","Per l'onore, che botto in arrivo!"],preso:["Clang! Mi è caduto l'elmo!","Lo sapevo che fare il pirata non era per me!"],affonda:["Che armatura pesante, aiuto!","Ehi, ero qui solo in vacanza!"],beffa:["Guarda cosa hai fatto, mi hai bagnato l'armatura!","Hai mancato anche il mare!"]},
- henry:{preso:["Mmm… mi è caduta la pipa!","Ehi, ero qui solo a riposare!"],affonda:["Mmm… sto facendo il bagno vestito.","Mmm… che bagno, aiuto!"],beffa:["Mmm… guarda cosa hai fatto, mi hai bagnato i calzini.","Zzz… ha mancato, posso dormire."]},
- soldato:{preso:["Ehi civile, non metterti contro le forze armate!","Brrr, mi si è congelato il naso!"],affonda:["Brr, il sottomarino fa le bolle!","Ehi civile, questo è un tradimento!"],beffa:["Hai tirato una palla di neve?","Mancato! Che mira da pupazzo di neve!"]},
+ capitano:{lancio:["Cannone, fai il bravo!","Sparate, prima di ora di pranzo!"],preso:["Ehi, ero qui solo in vacanza!","Ahi, mi è volata via la benda!"],affonda:["Si bagna il tesoro! Nooo!","Ehi, ero qui solo in vacanza!"],beffa:["Guarda cosa hai fatto, mi hai bagnato tutto!","Ah ah! Hai sparato alle nuvole!","Hai provato con l'ippica?"]},
+ anne:{lancio:["Occhio al botto, ciurma!","Tappatevi le orecchie, ciurma!"],preso:["Lo sapevo che fare il pirata non era per me!","Ho il cappello tutto storto!"],affonda:["Facciamo il bagno vestiti!","Sono tutta bagnata!"],beffa:["Guarda cosa hai fatto, mi hai bagnato tutta!","Ih ih! Quasi, quasi, quasi!"]},
+ predone:{lancio:["Occhio al botto, bucanieri!","Arrr, spara forte, che si sente fino a terra!"],preso:["Ehi, ero qui solo in vacanza!","Arrr, mi è scappata la benda!","Lo sapevo che fare il pirata non era per me!"],affonda:["Arrr, il mio tesoro galleggia!","Glub glub, che relax!"],beffa:["Guarda cosa hai fatto, mi hai bagnato tutto!","Hai colpito solo l'acqua, mozzo!","Splash! Che spreco di cannonate!"]},
+ cavaliere:{lancio:["Fate largo, arriva la cannonata!","Per tutti i barracuda, che botto in arrivo!"],preso:["Clang! Mi è caduto l'elmo!","Lo sapevo che fare il pirata non era per me!"],affonda:["Aiuto, mamma!","Ehi, ero qui solo in vacanza!"],beffa:["Guarda cosa hai fatto, mi hai bagnato l'armatura!","Hai mancato anche il mare!"]},
+ henry:{preso:["Mmm… mi è caduta la pipa!","Ehi, ero qui solo a riposare!"],affonda:["Sto facendo il bagno vestito.","Avrei dovuto fare il pizzaiolo","Lascio tutto al mio pappagallo"],beffa:["Mmm… guarda cosa hai fatto, mi hai bagnato i calzini.","Zzz… ha mancato, posso dormire."]},
+ soldato:{preso:["Ehi civile, non metterti contro le forze armate!","Brrr, adesso mi si è congelarà il naso!"],affonda:["Brr, il sottomarino fa le bolle!","Ehi civile, questo è un atto di guerra!","Soldati, DEFCON 5"],beffa:["Hai tirato una palla di neve?","Mancato! Che mira da pupazzo di neve!"]},
  robot:{preso:["In nome di Turing, mi vendicherò!","Bzzz! Mi è saltata una vite!"],affonda:["Bzzz… esplodo in mille viti!","In nome di Turing, tornerò!"],beffa:["Bip! Coordinate sbagliate, umano!","Bzzz! La tua palla è fuori servizio!"]},
  alieno:{preso:["Sono pazzi questi terrestri!","Glop! Mi si è storta l'antenna!"],affonda:["Glip! Cadiamo, che schianto!","Sono pazzi questi terrestri!"],beffa:["Glip! Hai sparato a una stella!","Glop! La palla è andata su Giove!"]}},
 4:{
  capitano:{lancio:["Pronti, ciurma? Tre, due, boom!","Cannone, svegliati, tocca a te!"],preso:["Ahi, il mio tricorno! Altro che vacanza!","Lo sapevo che fare il pirata non era per me!"],affonda:["Si salvi chi può! Il tesoro per primo!","Ehi, ero qui solo in vacanza!"],beffa:["Ah ah! Ti sei confuso con il mare!","Guarda cosa hai fatto, ho i calzini bagnati!"]},
- anne:{lancio:["Ih ih! Bum bum in arrivo!","Ih ih! Questa è grossa, ciurma!"],preso:["Ih ih! Mi sono spettinata!","Ehi, ero qui solo in vacanza!"],affonda:["Ih ih! Tutti giù per il tuffo!","Ih ih! Il mio tesoro fa le bolle!"],beffa:["Ih ih! Hai fatto un tuffo di palla!","Guarda cosa hai fatto, mi hai bagnato i capelli!"]},
+ anne:{lancio:["Bum bum in arrivo!","Questa è grossa, ciurma!"],preso:["Accidenti, questo colpo mi ha spettinata!","Ehi, ero qui solo in vacanza!"],affonda:["Tutti giù per il tuffo!","Accidenti. Dovevo seguire quel corso di nuoto"],beffa:["Ih ih! Hai fatto un tuffo di palla!","Guarda cosa hai fatto, mi hai bagnato i capelli!"]},
  predone:{lancio:["Arrr, questa fa un botto da record!","Ciurma, si balla! Palla in arrivo!"],preso:["Arrr, ho il cappello bucato!","Ahi, la mia gamba di legno ballerina!"],affonda:["Arrr, tutti a bordo, ciurma!","Lo sapevo che fare il pirata non era per me!"],beffa:["Arrr, l'acqua ringrazia per la doccia!","Hai sparato al vento, mozzo!"]},
- cavaliere:{lancio:["Silenzio, parla il cannone!","Pronti all'impatto, tenetevi forte!"],preso:["Clang! Sono tutto ammaccato!","Ehi, ero qui solo in vacanza!"],affonda:["L'armatura mi trascina giù!","Lo sapevo che fare il pirata non era per me!"],beffa:["Hai mancato di un metro, mozzo!","Guarda cosa hai fatto, ho l'armatura piena d'acqua!"]},
- henry:{preso:["Mmm… questa sì che era una sveglia!","Mmm… ho perso la pantofola!"],affonda:["Mmm… la mia barba fa le bolle.","Mmm… che bagno, aiuto!"],beffa:["Mmm… adesso posso riposare ancora.","Mmm… spara meglio, ragazzo."]},
- soldato:{preso:["Ehi civile, non metterti contro le forze armate!","Ahi, il mio berretto è volato via!"],affonda:["Brr, che tuffo ghiacciato!","Ehi civile, adesso sono io che ti cerco!"],beffa:["Hai colpito solo la neve!","Mancato! Si è sciolta la tua mira!"]},
- robot:{preso:["In nome di Turing, mi vendicherò!","Bip! La mia batteria fa il solletico!"],affonda:["Cortocircuito! Mi sono fuso!","In nome di Turing, vi aggiornerò tutti!"],beffa:["Bip! Hai sbagliato bottone, umano!","Bzzz! Mira non trovata!"]},
+ cavaliere:{lancio:["Silenzio, parla il cannone!","Pronti all'impatto, tenetevi forte!"],preso:["Clang! Sono tutto ammaccato!","Ehi, ero qui solo in vacanza!"],affonda:["La gamba di legno mi terrà a galla!","Lo sapevo che fare il pirata non era per me!"],beffa:["Hai mancato di un metro, mozzo!","Guarda cosa hai fatto, ho l'armatura piena d'acqua!"]},
+ henry:{preso:["Mmm… questa sì che era una sveglia!","Mmm… ho perso la pantofola!"],affonda:["Mi bagnerò la barba.","Lascio tutto al mio pappagallo"],beffa:["Mmm… adesso posso riposare ancora.","Mmm… spara meglio, ragazzo."]},
+ soldato:{preso:["Ehi civile, non metterti contro le forze armate!","Ahi, il mio berretto è volato via!"],affonda:["Brr, che tuffo ghiacciato!","Ehi civile, adesso l'hai fatta grossa!"],beffa:["Hai colpito solo la neve!","Mancato! Torniamo sottocoperta!"]},
+ robot:{preso:["In nome di Turing, mi vendicherò!","Bip! Mi hai rotto i circuiti!"],affonda:["Cortocircuito! Mi sono fuso!","In nome di Turing, ci rivedremo!"],beffa:["Bip! Hai sbagliato bottone, umano!","Bzzz! Mira non trovata!"]},
  alieno:{preso:["Sono pazzi questi terrestri!","Glop! Il mio disco volante fa le giravolte!"],affonda:["Navicella a pezzi, che peccato!","Sono pazzi questi terrestri!"],beffa:["Glip! Hai colpito un asteroide!","Glop! Questa era una cometa, non noi!"]}}};
 // altre 15 per livello (Valerio 8/12/2026: «Mettine altre 15»)
-{const X={3:[['capitano','lancio','Pronti al botto, ciurma? Tappatevi il naso!'],['capitano','preso','Ahi, ho il cappello pieno di fumo!'],['anne','beffa','Ih ih! Hai fatto la doccia al mare!'],['anne','preso','Ih ih! Mi sono bagnata i capelli!'],['predone','preso','Arrr, mi hanno sporcato la maglietta a righe!'],['predone','beffa','Arrr, che spreco di palle di cannone!'],['cavaliere','preso','Clang! Che mal di testa, ragazzo!'],['henry','beffa','Mmm… sei sicuro di saper sparare?'],['soldato','preso','Ehi civile, ho appena lucidato gli stivali!'],['soldato','beffa','Ehi civile, la mira non si compra!'],['soldato','affonda','Brr, rapporto al sergente: sono bagnato!'],['robot','preso','Bip! Ho fatto una scintilla, scusate!'],['robot','beffa','Bzzz! Errore 404: bersaglio non trovato!'],['alieno','preso','Glip! Portatemi a casa, voglio la mamma-astronave!'],['alieno','beffa','Glop! Sulla mia luna sparano meglio!']],
-4:[['capitano','lancio','Fuoco! Ma piano, che mi tremano i baffi!'],['capitano','preso','Ehi, quella era la mia sedia preferita!'],['anne','beffa','Ih ih! Hai sparato alla luna!'],['anne','preso','Ih ih! Adesso faccio un muso lungo!'],['predone','preso','Arrr, mi ha fatto il solletico ai piedi!'],['predone','beffa','Arrr, la tua palla si è persa!'],['cavaliere','preso','Clang! Mi sono ammaccato il sorriso!'],['henry','beffa','Mmm… hai sbagliato indirizzo, ragazzo.'],['soldato','preso','Ehi civile, ti metto in castigo!'],['soldato','beffa','Ehi civile, questo era il ghiaccio, non io!'],['soldato','affonda','Brr, sergente, mi si è congelato il fischietto!'],['robot','preso','Bip! In nome di Turing, che botta!'],['robot','beffa','Bzzz! Sei collegato al Wi-Fi sbagliato?'],['alieno','preso','Glip! Se avessi saputo che i terrestri erano così aggressivi, me ne sarei rimasto su Marte!'],['alieno','beffa','Glop! Anche i vostri bambini sparano meglio!']]};
+{const X={3:[['capitano','lancio','Pronti al botto, ciurma? Tappatevi il naso!'],['capitano','preso','Ahi, ho il cappello pieno di fumo!'],['anne','beffa','Ih ih! Hai fatto la doccia al mare!'],['anne','preso','Ih ih! Mi sono bagnata i capelli!'],['predone','preso','Arrr, mi hanno sporcato la maglietta a righe!'],['predone','beffa','Arrr, che spreco di palle di cannone!'],['cavaliere','preso','Clang! Che mal di testa, ragazzo!'],['henry','beffa','Mmm… sei sicuro di saper sparare?'],['soldato','preso','Ehi civile, ho appena lucidato gli stivali!'],['soldato','beffa','Ehi civile, la mira non si compra!'],['soldato','affonda','Brr, rapporto al sergente: sono bagnato!'],['robot','preso','Bip! Ho fatto una scintilla, scusate!'],['robot','beffa','Bzzz! Errore 404: bersaglio non trovato!'],['alieno','preso','Glip! Portatemi a casa, voglio mamma robot!'],['alieno','beffa','Glop! Sulla Luna sparano meglio!']],
+4:[['capitano','lancio','Fuoco! Ma piano, che mi tremano i baffi!'],['capitano','preso','Ehi, quella era la mia sedia preferita!'],['anne','beffa','Ih ih! Hai sparato agli scogli!'],['predone','preso','Arrr, mi ha fatto il solletico ai piedi!'],['predone','beffa','Arrr, la tua palla si è persa!'],['cavaliere','preso','Clang! Mi sono ammaccato il sorriso!'],['henry','beffa','Mmm… hai sbagliato indirizzo, ragazzo.'],['soldato','preso','Ehi civile, ti metto in castigo!'],['soldato','beffa','Ehi civile, questo era il ghiaccio, non io!'],['soldato','affonda','Brr, sergente, mi si è congelato l\'elmetto!'],['robot','preso','Bip! In nome di Turing, che botta!'],['robot','beffa','Bzzz! Sei collegato al Wi-Fi sbagliato?'],['alieno','preso','Glip! Se avessi saputo che i terrestri erano così aggressivi, me ne sarei rimasto su Marte!'],['alieno','beffa','Glop! Anche i vostri bambini sparano meglio!']]};
 for(const n in X)for(const [c,e,t] of X[n]){const a=((FRASI_LV[n][c]=FRASI_LV[n][c]||{})[e]=FRASI_LV[n][c][e]||[]);a.push(t)}
- const AVV={capitano:'Ehi, mi hai colpito, te la vedrai col mio avvocato!',anne:'Ih ih! Mi hai colpito, ti denuncio con il mio avvocato!',predone:'Arrr, mi hai colpito, te la vedrai col mio avvocato!',cavaliere:'Clang! Mi hai colpito, ti porto davanti al giudice!',soldato:'Ehi civile, mi hai colpito, parli con il mio avvocato!',robot:'Bip! Mi hai colpito, il mio avvocato è un computer!',alieno:'Glip! Mi hai colpito, chiamo il mio avvocato galattico!'};
+ const AVV={capitano:'Mi hai colpito, ci vedremo in tribunale!',anne:'Mi hai colpito, ti denuncio con il mio avvocato!',predone:'Arrr, mi hai colpito, te la vedrai col mio avvocato!',cavaliere:'Clang! Mi hai colpito, ti porto davanti al giudice!',soldato:'Ehi civile, mi hai colpito, parla con il mio avvocato!',robot:'Bip! Mi hai colpito, il mio avvocato ti farà causa!',alieno:'Glip! Mi hai colpito, chiamo il mio avvocato galattico!'};
  for(const n in X)for(const c in AVV)FRASI_LV[n][c].preso.push(AVV[c]);
  // frasi dettate da Valerio 8/12/2026
- for(const n in X){for(const c of ['capitano','anne','predone','cavaliere','henry','soldato'])FRASI_LV[n][c].preso.push("Ehi, calmati un po', siamo qui solo per divertirci!");
+ for(const n in X){for(const c of ['capitano','anne','predone','cavaliere','henry','soldato'])FRASI_LV[n][c].preso.push("Ehi, calmati un po', siamo qui solo per divertirci!","Dannazione. Mi serve una vacanza");
   for(const c of ['capitano','anne','predone','cavaliere','henry'])FRASI_LV[n][c].beffa.push('Mancato! Trovati un altro lavoro!');
   FRASI_LV[n].robot.beffa.push('Che risate, questi umani non sanno sparare!');
   FRASI_LV[n].alieno.beffa.push('Per la stella di Orione, mi hai mancato per un pelo!');FRASI_LV[n].alieno.preso.push('Se avessi saputo che i terrestri erano così aggressivi, me ne sarei rimasto su Marte!')}}
@@ -1283,7 +1314,7 @@ async function fuoco(){if(stato!='mira')return;const x=sel.x,y=sel.y,k=x+','+y;i
   // il colpo parte dalla tua nave più grande ancora a galla
   const da=mie.find(n=>!n.giu)||mie[0];const p0=centro(BM,da);p0.y=1.5;const b=palla(p0.x,p0.y,p0.z,2.4,S);SND.fiuu();await grida(pick(['capitano','anne','predone','cavaliere']),'lancio'); // prima parla, poi la palla parte: la frase del colpito arriva dopo l'impatto
   await arco(b,p0,v3(T.x,.3,T.z),9,850);togli(b);
-  if(nave){nave.colpi++;SND.boom();grida(pick(SCR[mondoScena]||SCR.baia),nave.colpi>=nave.len?'affonda':'preso');if(nave.colpi>=nave.len){setTimeout(()=>suonoFile('affondata',.8,'affondata'),450);if(Math.random()<.4)setTimeout(()=>SND.coro(),1200)};esplosione(T.x,.8,T.z,1.6,S);segnoFuoco(BP,x,y)}else{grida(pick(SCR[mondoScena]||SCR.baia),'beffa');SND.splash();spruzzo(T.x,T.z,2.3,0,S);setTimeout(()=>{SND.splash();spruzzo(T.x+.4,T.z-.3,1.5,0,S)},260/SPEED);scuoti(320,.3);segnoMancato(BP,x,y)}
+  if(nave){nave.colpi++;SND.boom();grida(pick(SCR[mondoScena]||SCR.baia),nave.colpi>=nave.len?'affonda':'preso');if(nave.colpi>=nave.len){setTimeout(()=>suonoFile('affondata',.8,'affondata'),450);if(Math.random()<.4)setTimeout(()=>SND.coro(),1200)};esplosione(T.x,.8,T.z,1.6,S);segnoFuoco(BP,x,y)}else{grida(pick(SCR[mondoScena]||SCR.baia),'beffa');const mm=mondoDi(x,y);inMondo(mm,()=>{SND.splash();spruzzo(T.x,T.z,2.3,0,S)});setTimeout(()=>inMondo(mm,()=>{SND.splash();spruzzo(T.x+.4,T.z-.3,1.5,0,S)}),260/SPEED);scuoti(320,.3);segnoMancato(BP,x,y)}
   mondoScena='baia';hud();await volo({pos:v3(T.x+4,9,T.z+9),look:T},650,eIn);await attendi(200);const fine=await lampo();griglieVisibili(false);
   let sc;if(nave){const aff=nave.colpi>=nave.len;const gr=(nave.len==3?'G':'P')+(aff?'A':'C');sc=scegliScena(gr,nave.mondo);if(aff)nave.giu=true}else sc=scegliScena('M',mondoDi(x,y));
   const pr=scena(sc,nave?.tipo,nave?(EQUIP_MONDO[nave.mondo]||EQUIP)[nave.tipo]:[]);fine();await pr;
@@ -1354,7 +1385,42 @@ async function riprendi(s){
 
 // ---------- piccolo test sugli assi a fine livello (Valerio 8/12/2026: «alla fine dei livelli farei un piccolo test sugli assi cartesiani al bambino») ----------
 // 4 domande col linguaggio del gioco (X arancione, Y verde, numeri, niente testo da leggere): due volte «leggi il punto» (bandiera → tocca X e Y), due volte «metti il punto» (il pappagallo dice X e Y → tocca la casella). Chi sbaglia vede la risposta giusta e va avanti.
-async function testAssi(){if(navigator.webdriver&&!Q.get('test'))return;
+// tutorial animato prima del piccolo test (Valerio 9/12/2026: «qui non si capisce cosa devo fare… fai un bel tutorial animato, con delle voci… dopodiché gli fai l'esercizio»):
+// la manina mostra due cose, una per tipo di domanda: 1) bandiera → scendo sulla X, vado a sinistra sulla Y, tocco i due numeri; 2) il pappagallo dice due numeri → metto il dito dove si incontrano.
+const TUT_FRASI={bandiera:"Guarda, c'è una bandiera!",giu:"Scendi dritto fino ai numeri arancioni.",x:"Tocca il numero: questa è la X!",sinistra:"Adesso vai a sinistra, ai numeri verdi.",y:"Tocca il numero: questa è la Y!",bravo:"Bravo! Hai trovato la bandiera.",pappagallo:"Poi il pappagallo dice due numeri.",casella:"Metti il dito dove si incontrano i due numeri.",tocca:"Adesso tocca a te!"};
+const MANO="<svg width='80' height='90' viewBox='0 0 80 90'><path d='M30 6Q24 6 24 13V46L16 38Q10 34 6 40Q5 44 8 47L24 71Q30 81 42 81H54Q68 81 70 67L73 45Q74 39 68 39Q64 39 63 42V39Q63 33 57 33Q53 33 52 36Q51 31 46 31Q42 31 41 34V13Q41 6 35 6Z' fill='#fff' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg>";
+async function tutorialAssi(T,o){const {xs,ys,cs,gx,gy,cel,labX,labY,vx,vy,mostra}=o;let salta=false;
+  const qx=xs.includes(2)?2:xs[xs.length-1],qy=ys.includes(3)?3:ys[0];
+  const cx=gx+cs*(1+xs.indexOf(qx))+cs/2,cy=gy+cs*ys.indexOf(qy)+cs/2,bx=gx+cs/2,by=gy+cs*ys.length+cs/2;
+  const sk=document.createElement('div');sk.textContent='Salta';sk.style.cssText='position:absolute;left:1090px;top:700px;z-index:80;padding:10px 26px;border:4px solid #1b1b1b;border-radius:18px;background:#e6e6e6;color:#555;font:900 30px Arial;box-shadow:0 5px 0 #1b1b1b;cursor:pointer';sk.onpointerdown=()=>{salta=true;SND.clic()};T.appendChild(sk);
+  const mano=document.createElement('div');mano.innerHTML=MANO;mano.style.cssText='position:absolute;z-index:70;pointer-events:none';T.appendChild(mano);
+  let mx=1000,my=770;const pos=(x,y)=>{mano.style.left=(x-30)+'px';mano.style.top=(y-6)+'px'};pos(mx,my);
+  const vai=async(x,y,ms=900)=>{if(salta)return;const x0=mx,y0=my;await anim(ms,k=>{const e=eIO(k);pos(x0+(x-x0)*e,y0+(y-y0)*e)});mx=x;my=y};
+  const tocca=async()=>{if(salta)return;SND.clic();await anim(260,k=>{mano.style.transform='scale('+(1-Math.sin(k*Math.PI)*.18)+')'});mano.style.transform=''};
+  const extra=[];const aggiungi=e=>{T.appendChild(e);extra.push(e);return e};
+  const anello=(x,y,r)=>aggiungi(Object.assign(document.createElement('div'),{style:`position:absolute;z-index:55;pointer-events:none;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;border:8px solid #CC1BA8;box-sizing:border-box;animation:tutpulsa .8s infinite`}));
+  const linea=async(x1,y1,x2,y2,col)=>{const v=x1==x2,d=aggiungi(document.createElement('div'));d.style.cssText='position:absolute;z-index:50;pointer-events:none;border:0 dashed '+col;
+    if(salta)return;await anim(900,k=>{const x=x1+(x2-x1)*k,y=y1+(y2-y1)*k;if(v){d.style.left=(x1-4)+'px';d.style.top=Math.min(y1,y)+'px';d.style.height=Math.abs(y-y1)+'px';d.style.borderLeftWidth='8px'}else{d.style.top=(y1-4)+'px';d.style.left=Math.min(x1,x)+'px';d.style.width=Math.abs(x-x1)+'px';d.style.borderTopWidth='8px'}})};
+  const dice=async t=>{if(salta)return;await parla(t);await attendi(250)};
+  const insieme=(a,b)=>Promise.all([a,b]);
+  const fl=cel[qx+','+qy];
+  // prima parte: leggo il punto
+  fl.innerHTML='<span class="b">'+IC.bandierina+'</span>';anello(cx,cy,cs*.55);await dice(TUT_FRASI.bandiera);
+  await insieme(dice(TUT_FRASI.giu),linea(cx,cy+cs*.4,cx,by-cs*.45,'#F08A24'));
+  anello(cx,by,cs*.55);await insieme(dice(TUT_FRASI.x),vai(cx,by));await tocca();if(!salta){labX[qx].classList.add('sc');mostra(vx,qx)}await attendi(300);
+  await insieme(dice(TUT_FRASI.sinistra),linea(cx-cs*.4,cy,bx+cs*.45,cy,'#2FA84F'));
+  anello(bx,cy,cs*.55);await insieme(dice(TUT_FRASI.y),vai(bx,cy));await tocca();if(!salta){labY[qy].classList.add('sc');mostra(vy,qy)}await attendi(300);
+  if(!salta){labX[qx].classList.add('giusto');labY[qy].classList.add('giusto');SND.ok()}await dice(TUT_FRASI.bravo);
+  // seconda parte: il pappagallo dice i numeri
+  extra.splice(0).forEach(e=>e.remove());fl.innerHTML='';[labX[qx],labY[qy]].forEach(l=>l.classList.remove('sc','giusto'));mostra(vx,null);mostra(vy,null);
+  await vai(1000,770,500);
+  if(!salta){await dice(TUT_FRASI.pappagallo);parla(numParla(qx)+', '+numParla(qy)+'!');SND.qua();mostra(vx,qx);mostra(vy,qy);await attendi(1300)}
+  await insieme(dice(TUT_FRASI.casella),insieme(linea(cx,by-cs*.45,cx,cy+cs*.4,'#F08A24'),linea(bx+cs*.45,cy,cx-cs*.4,cy,'#2FA84F')));
+  anello(cx,cy,cs*.55);await vai(cx,cy);await tocca();if(!salta){fl.classList.add('g1');SND.ok()}await attendi(500);
+  await dice(TUT_FRASI.tocca);
+  extra.splice(0).forEach(e=>e.remove());fl.classList.remove('g1');fl.innerHTML='';[labX[qx],labY[qy]].forEach(l=>l.classList.remove('sc','giusto'));mostra(vx,null);mostra(vy,null);mano.remove();sk.remove();
+  try{localStorage.setItem('bn-tut-assi','1')}catch(e){}}
+async function testAssi(){if(navigator.webdriver&&!Q.get('test')&&!Q.get('tutorial'))return;
   const xs=[],ys=[];for(let x=LV.x[0];x<=LV.x[1];x++)xs.push(x);for(let y=LV.y[1];y>=LV.y[0];y--)ys.push(y);
   const cs=Math.min(66,Math.floor(560/(ys.length+1)),Math.floor(760/(xs.length+1))),gx=130,gy=110;
   const T=document.createElement('div');T.id='test';UI.appendChild(T);T.innerHTML='<div class="tt">'+IC.pappagallo+' Piccolo test!</div><div class="pro"></div>';
@@ -1366,6 +1432,8 @@ async function testAssi(){if(navigator.webdriver&&!Q.get('test'))return;
   const P_=document.createElement('div');P_.className='tp';P_.innerHTML='<div class="tbox"><div class="l x">X</div><div class="v" id="tvx"></div></div><div class="tbox"><div class="l y">Y</div><div class="v" id="tvy"></div></div>';T.appendChild(P_);
   const vx=P_.querySelector('#tvx'),vy=P_.querySelector('#tvy'),pro=T.querySelector('.pro'),pallini=[];
   const mostra=(el,v)=>{el.textContent=v==null?'':numTxt(v);el.classList.toggle('pieno',v!=null)};
+  let vistoTut=false;try{vistoTut=!!localStorage.getItem('bn-tut-assi')}catch(e){}
+  if(Q.get('tutorial')||!vistoTut)await tutorialAssi(T,{xs,ys,cs,gx,gy,cel,labX,labY,vx,vy,mostra});
   let prec=null,giuste=0;const N=4;
   for(let k=0;k<N;k++){
     let qx,qy;do{qx=pick(xs);qy=pick(ys)}while(prec&&prec[0]==qx&&prec[1]==qy);prec=[qx,qy];
@@ -1422,6 +1490,7 @@ Object.assign(G,{fuocoGriglia:(x,y)=>segnoFuoco(BP,x,y),scena:(n,...a)=>scena(n,
   attendiStato:s=>new Promise(r=>{const f=()=>stato==s?r():setTimeout(f,50);f()})});
 const lq=+(Q.get('livello')||0);
 if(lq>=1&&lq<LIV.length){iniziaLivello(lq)}else{sfondoMenu();menu()}
+try{if(R.compileAsync)R.compileAsync(S,cam).catch(()=>{});else R.compile(S,cam)}catch(e){}   // shader precompilati dietro la schermata di caricamento (skill fluidita-giochi, pratica 8)
 window.pronto=true;
 }catch(e){window.errore=String(e.stack||e);window.pronto=true;console.error(e)}
 </script></body></html>
