@@ -184,8 +184,14 @@ function el(cls,html,[x,y],par=FX,extra=''){const e=document.createElement('div'
 
 // ---------- tempo, animazioni ----------
 let ora=0;const tws=[],mixers=[],ogni=[];
-function anim(ms,fn=()=>{},ease=e=>e){return new Promise(r=>tws.push({t0:ora,ms:Math.max(1,ms/SPEED),fn,ease,r}))}
-const attendi=ms=>anim(ms);
+// se la frase di questo passo è ancora in coda (sta finendo quella di prima), l'animazione aspetta e parte insieme alla sua voce (Valerio 9/12/2026)
+const codaPiena=()=>{try{return codaVoci.length>0}catch(e){return false}};
+function anim(ms,fn,ease){if(!codaPiena())return animSubito(ms,fn,ease);return new Promise(ok=>{const t0=Date.now();(function g(){if(!codaPiena()||Date.now()-t0>20000)ok(animSubito(ms,fn,ease));else setTimeout(g,50)})()})}
+function animSubito(ms,fn=()=>{},ease=e=>e){return new Promise(r=>tws.push({t0:ora,ms:Math.max(1,ms/SPEED),fn,ease,r}))}
+// La scena dopo parte SOLO quando la voce di prima è finita davvero, mai a tempo fisso (Valerio 9/12/2026: «parte questa animazione ma si sta ancora pronunciando la frase precedente, fa schifo»)
+const vociAttive=()=>codaVoci.length>0||gridaIn>0||(!!audioVoce&&!audioVoce.ended&&!audioVoce.paused&&!audioVoce.error);
+function vociFinite(){return new Promise(ok=>{const t0=Date.now();(function g(){if(!vociAttive()||Date.now()-t0>20000)ok();else setTimeout(g,60)})()})}
+const attendi=ms=>anim(ms).then(vociFinite);
 const eIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, eOut=t=>1-Math.pow(1-t,3), eIn=t=>t*t*t, eBack=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 function muovi(o,a,b,ms,ease=eIO){const A=a.clone(),B=b.clone();return anim(ms,t=>o.position.lerpVectors(A,B,t),ease)}
 function arco(o,a,b,h,ms,{spin=0,ease=e=>e}={}){const c=v3((a.x+b.x)/2,Math.max(a.y,b.y)+h,(a.z+b.z)/2),q=new THREE.QuadraticBezierCurve3(a.clone(),c,b.clone());const r0=o.rotation.z;return anim(ms,t=>{o.position.copy(q.getPoint(t));o.rotation.z=r0+spin*t},ease)}
@@ -589,11 +595,11 @@ async function crepapelle(ps,ms=2300,frasi=null){SND.crepapelle();const sdraiato
     if(p===sdraiato&&mixamo(p)){posa(p,'RideSeduto');p.position.y=y0+.3;ogni.push(()=>{if(!p.parent)return;p.rotation.x=rx0+Math.sin(ora/110+f)*.12})}
     else if(p===sdraiato){posa(p,'Jump');p.rotation.set(0,p.rotation.y,1.45);p.position.y=y0+.3;ogni.push(()=>{if(!p.parent)return;p.rotation.z=1.45+Math.sin(ora/80+f)*.3;p.rotation.x=Math.sin(ora/130)*.25})}
     else{posa(p,k==0?'PresaInGiro':'Ride');const am=mixamo(p)?.1:.45;ogni.push(()=>{if(!p.parent)return;p.rotation.x=rx0+Math.sin(ora/105+f)*am;p.position.y=y0+Math.abs(Math.sin(ora/105+f))*.2})}});
-  const fr=frasi||['MANCATO!','Ih ih ih!','Ah ah ah!'];ps.forEach((p,k)=>setTimeout(()=>bub(fr[k%3],p,p===sdraiato?.9:testa[k]+.5),k*350/SPEED));
+  const fr=frasi||['MANCATO!','Ih ih ih!','Ah ah ah!'];const risate=(async()=>{for(let k=0;k<ps.length;k++){await vociFinite();bub(fr[k%3],ps[k],ps[k]===sdraiato?.9:testa[k]+.5);await anim(350)}})(); // una risata dopo l'altra, mai sopra la voce di prima (Valerio 9/12/2026)
   pow('AH AH AH!',v3(0,4.6,0),-6);
   // lacrime grandi a goccia, con il contorno, che schizzano a fontana dagli occhi (si devono vedere)
   for(let t=0;t<8;t++){ps.forEach((p,k)=>{const ty=p===sdraiato?.6:testa[k];for(const d of[-1,1]){const a=v3(p.position.x+d*.22,p.position.y+ty,p.position.z+.25);
-      const g=add(new THREE.SphereGeometry(.12,10,8),0x3fb8ff,a.x,a.y,a.z,palco);g.scale.set(.75,1.35,.75);arco(g,a,v3(a.x+d*(1.1+rnd()*.6),p.position.y-.6,a.z+.3),1,650).then(()=>togli(g))}});await attendi(ms/8)}}
+      const g=add(new THREE.SphereGeometry(.12,10,8),0x3fb8ff,a.x,a.y,a.z,palco);g.scale.set(.75,1.35,.75);arco(g,a,v3(a.x+d*(1.1+rnd()*.6),p.position.y-.6,a.z+.3),1,650).then(()=>togli(g))}});await anim(ms/8)}await risate}
 function ballano(o,ampl=.5,vel=1){o.userData.y0=o.position.y;ogni.push(()=>{if(!o.parent)return;o.position.y=o.userData.y0+Math.abs(Math.sin(ora/250*vel))*ampl})}
 function remi(sc){let pd=null;sc.traverse(o=>{if(o.name==='paddles')pd=o});if(!pd)return;sc.userData.rema=true;
   ogni.push(()=>{if(!pd.parent)return;const k=sc.userData.rema?1:0;pd.rotation.x=k*Math.sin(ora/150)*.8;pd.position.y=.056+k*Math.max(0,Math.cos(ora/150))*.08})}
@@ -1063,7 +1069,7 @@ const GAGS={
   manca:async p=>{SND.pfff();await anim(700,k=>p.scale.setScalar(1+eOut(k)*.9));bub(F(p,'manca'),p,2.4);await attendi(300);await anim(500,k=>p.scale.setScalar(1.9-k*.9))},
   colpito:async(p,ps)=>{ps.forEach(q=>q.rotation.x=-.35);bub('Ooooh!',ps[0],1.7);SND.glip();pow('OOOOH!',v3(0,4.6,0),-4);await attendi(1400);ps.forEach(q=>q.rotation.x=0)}}};
 // alla fine di ogni scena un'animazione in piu' di un personaggio, diversa per mondo e per personaggio
-async function gagFinale(nome){if(['VITTORIA','SCONFITTA','VETRINA'].includes(nome))return;const m=mondoScena,ps=PERS.filter(p=>p.parent&&!p.userData.giu&&p.userData.chi!='pappa');if(!ps.length)return;
+async function gagFinale(nome){await vociFinite();if(['VITTORIA','SCONFITTA','VETRINA'].includes(nome))return;const m=mondoScena,ps=PERS.filter(p=>p.parent&&!p.userData.giu&&p.userData.chi!='pappa');if(!ps.length)return;
   const base=(m!='baia'&&/^[GVN][MPG]/.test(nome))?nome.slice(1):nome;if(/A\d*$/.test(base))return;
   const tipo=base[0]=='M'?'manca':base[0]=='K'?'colpisce':'colpito',f=GAGS[m]&&GAGS[m][tipo];if(!f)return;
   const p=ps[Math.floor(rnd()*ps.length)];await f(p,ps);
@@ -1072,17 +1078,17 @@ async function gagFinale(nome){if(['VITTORIA','SCONFITTA','VETRINA'].includes(no
 let nVig=0;
 // vignette mute del pirata imbranato: una per mondo, tre immagini (prima / guaio / dopo), mai fumetti né voci
 const VIGN={
- baia:async p=>{{const n=FR.vigBaia[0];bub(n,p,2.4);parla(n)}const sc=grp(p.position.x+.7,p.position.y,p.position.z+.3,palco);add(new THREE.CylinderGeometry(.18,.22,.9,10),0x333333,0,.35,0,sc,{line:false});
+ baia:async p=>{{const n=FR.vigBaia[0];bub(n,p,2.4);if(!((INDICE[p.userData.voce&&p.userData.voce.id]||{})[n]))parla(n)}const sc=grp(p.position.x+.7,p.position.y,p.position.z+.3,palco);add(new THREE.CylinderGeometry(.18,.22,.9,10),0x333333,0,.35,0,sc,{line:false});
    await anim(1000,k=>{sc.rotation.z=Math.sin(k*20)*.08;p.rotation.x=Math.sin(k*20)*.1});SND.tic();await attendi(250);
    SND.boom();fumo(sc.position.x,sc.position.y+.9,sc.position.z,5,.7);p.rotation.x=-.5;stelle(p,1.6);await attendi(700);
    p.rotation.x=0;SND.ok();await anim(800,k=>p.rotation.x=Math.sin(k*Math.PI)*.8);togli(sc)},
- ghiaccio:async p=>{{const n=FR.vigGhiaccio[0];bub(n,p,2.4);parla(n)}const x0=p.position.x;SND.fischio();await anim(500,k=>{p.position.x=x0+eOut(k)*3.4;p.rotation.z=-.5*Math.sin(k*Math.PI)});
+ ghiaccio:async p=>{{const n=FR.vigGhiaccio[0];bub(n,p,2.4);if(!((INDICE[p.userData.voce&&p.userData.voce.id]||{})[n]))parla(n)}const x0=p.position.x;SND.fischio();await anim(500,k=>{p.position.x=x0+eOut(k)*3.4;p.rotation.z=-.5*Math.sin(k*Math.PI)});
    SND.neve();await anim(700,k=>p.rotation.x=Math.sin(k*22)*.25);p.rotation.x=0;SND.glip();await attendi(300);
    await muovi(p,p.position,v3(x0,p.position.y,p.position.z),700);posa(p,'Saluto');SND.ok();await attendi(500)},
- vulcano:async p=>{{const n=FR.vigVulcano[0];bub(n,p,2.4);parla(n)}const sc=grp(p.position.x-.6,p.position.y,p.position.z+.3,palco);add(new THREE.CylinderGeometry(.03,.03,1.1,6),0x6b3f1f,0,.7,0,sc,{line:false});
+ vulcano:async p=>{{const n=FR.vigVulcano[0];bub(n,p,2.4);if(!((INDICE[p.userData.voce&&p.userData.voce.id]||{})[n]))parla(n)}const sc=grp(p.position.x-.6,p.position.y,p.position.z+.3,palco);add(new THREE.CylinderGeometry(.03,.03,1.1,6),0x6b3f1f,0,.7,0,sc,{line:false});
    for(let i=0;i<2;i++){fumo(sc.position.x,sc.position.y+1.2,sc.position.z,3,.4);SND.bip();await attendi(500)}
    scintille(p.position.x,p.position.y+1.3,p.position.z);SND.glip();await saltelli(p,3,.7,220);await girati(p,2,900);togli(sc);SND.pfff();await attendi(400)},
- notte:async p=>{{const n=FR.vigNotte[0];bub(n,p,2.4);parla(n)}const x0=p.position.x,z0=p.position.z,fi=add(new THREE.SphereGeometry(.12,8,6),0xFFE14F,0,1.9,0,p,{line:false}),sec=grp(x0+1.4,p.position.y,z0,palco);add(new THREE.IcosahedronGeometry(.25,0),0x9aa3ad,0,.17,0,sec,{line:false});
+ notte:async p=>{{const n=FR.vigNotte[0];bub(n,p,2.4);if(!((INDICE[p.userData.voce&&p.userData.voce.id]||{})[n]))parla(n)}const x0=p.position.x,z0=p.position.z,fi=add(new THREE.SphereGeometry(.12,8,6),0xFFE14F,0,1.9,0,p,{line:false}),sec=grp(x0+1.4,p.position.y,z0,palco);add(new THREE.IcosahedronGeometry(.25,0),0x9aa3ad,0,.17,0,sec,{line:false});
    SND.pfff();await anim(500,k=>fi.scale.setScalar(1-k));togli(fi);await attendi(300);
    await anim(600,k=>{p.position.x=x0+k*1.4;p.rotation.z=-k*.2});SND.pop();p.rotation.z=0;
    togli(sec);const bk=add(new THREE.IcosahedronGeometry(.25,0),0x9aa3ad,0,2.1,0,p,{line:false});stelle(p,1.6);await attendi(900);togli(bk);
@@ -1155,7 +1161,7 @@ const PIRATA_SVG=`<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
 </g></svg>`;
 document.head.insertAdjacentHTML('beforeend','<style>.piratessa{position:absolute;pointer-events:none;z-index:41;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 8px 0 rgba(0,0,0,.25));animation:piraSu .45s cubic-bezier(.3,1.6,.6,1),piraBalla 1.1s ease-in-out .45s infinite;transform-origin:50% 100%}.piratessa svg{width:100%;height:100%;overflow:visible}@keyframes piraSu{from{transform:translateY(100%) scale(.5)}to{transform:none}}@keyframes piraBalla{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-8px)}}</style>');
 function piratessa(){const d=el('piratessa',PIRATA_SVG,[0,0],UI,'left:auto;top:auto;right:34px;bottom:6px;width:300px;height:400px');return d}
-async function narra(t){const f=el('bub',t,[0,150],UI,'font-size:34px;pointer-events:none;z-index:40;left:50%!important;transform:translateX(-50%);max-width:900px;text-align:center;white-space:normal');
+async function narra(t){await vociFinite();const f=el('bub',t,[0,150],UI,'font-size:34px;pointer-events:none;z-index:40;left:50%!important;transform:translateX(-50%);max-width:900px;text-align:center;white-space:normal');
   const pira=piratessa();
   await Promise.all([parla(t),new Promise(r=>setTimeout(r,Math.max(2200,80*t.length)/SPEED))]);f.remove();pira.remove()}
 // DIECI PIRATI diversi per il turno del nemico: disegno, voce e frase propri; tutti e 10 prima di rivederne uno (Valerio 9/12/2026: «almeno 10 pirati diversi, con 10 voci diverse e 10 frasi diverse… sennò si annoia il bambino»)
@@ -1217,7 +1223,7 @@ const ASPETTO={
 function prossimoPirata(){let c=[],u='';try{c=JSON.parse(localStorage.getItem('bn-pirati-turno')||'[]');u=localStorage.getItem('bn-pirata-ultimo')||''}catch(e){}
   c=c.filter(k=>ASPETTO[k]);if(!c.length){c=Object.keys(ASPETTO).sort(()=>Math.random()-.5);if(c[0]==u)c.push(c.shift())}
   const k=c.shift();try{localStorage.setItem('bn-pirati-turno',JSON.stringify(c));localStorage.setItem('bn-pirata-ultimo',k)}catch(e){}return k}
-async function narraNemico(k=prossimoPirata()){const d=TURNO.find(x=>x.id==k),t=d.t;window.pirataTurno=k;(window.pirataTurnoLog=window.pirataTurnoLog||[]).push(k);
+async function narraNemico(k=prossimoPirata()){await vociFinite();const d=TURNO.find(x=>x.id==k),t=d.t;window.pirataTurno=k;(window.pirataTurnoLog=window.pirataTurnoLog||[]).push(k);
   const f=el('bub',t,[0,150],UI,'font-size:34px;pointer-events:none;z-index:40;left:50%!important;transform:translateX(-50%);max-width:900px;text-align:center;white-space:normal');
   const pira=el('piratessa pirata-turno',pirataTurnoSvg(ASPETTO[k]),[0,0],UI,'left:auto;top:auto;right:34px;bottom:6px;width:300px;height:400px');
   await Promise.all([parla(t,{id:'turno-'+k,nome:d.nome}),new Promise(r=>setTimeout(r,Math.max(2600,80*t.length)/SPEED))]);f.remove();pira.remove()}
@@ -1351,11 +1357,11 @@ function scegliScena(gr,mondo='baia'){const G0=(GRUPPI[mondo]||GRUPPI.baia)[gr]|
     if(sac.length>1&&(sac[0]===ultimaScena[ks]||sac[0]===ultimoTipo))sac.push(sac.shift())}
   const s=sac.shift();ultimaScena[ks]=s;ultimoTipo=s;return s}
 let MSC=null;function MS(){if(MSC)return MSC;MSC={};for(const [k,g] of Object.entries(GRUPPI))if(k!='baia')for(const l of Object.values(g))for(const sc of l)MSC[sc]=k;return MSC}
-async function scena(nome,...arg){mondoScena=MS()[nome]||'baia';
+async function scena(nome,...arg){await vociFinite();(window.passaggi=window.passaggi||[]).push({n:'scena '+nome,parla:vociAttive()});mondoScena=MS()[nome]||'baia';
   if(mondoScena!='baia')applicaScenario(mondoScena+'T');
   nuovoPalco();musica(mondoScena);if(mondoScena!='baia'){decorScena(mondoScena);ambiente(mondoScena)}G.scenaInCorso=nome;
   try{await SCENE[nome](...arg);await gagFinale(nome)}catch(e){console.error(e);window.errore=String(e.stack||e)}
-  chiudiPalco();musica('baia');if(mondoScena!='baia')applicaScenario(LV?LV.sc:'baia');mondoScena='baia';G.scenaInCorso=null}
+  await vociFinite();chiudiPalco();musica('baia');if(mondoScena!='baia')applicaScenario(LV?LV.sc:'baia');mondoScena='baia';G.scenaInCorso=null}
 G.scena=scena;G.narra=k=>narra(frase(k));G.festa=()=>festaTuoTurno(); // per le prove automatiche
 
 // ---------- partita ----------
@@ -1440,7 +1446,7 @@ async function fuoco(){if(stato!='mira')return;const x=sel.x,y=sel.y,k=x+','+y;i
   const da=mie.find(n=>!n.giu)||mie[0];const p0=centro(BM,da);p0.y=1.5;const b=palla(p0.x,p0.y,p0.z,2.4,S);SND.fiuu();await grida(pick(['capitano','anne','predone','cavaliere']),'lancio'); // prima parla, poi la palla parte: la frase del colpito arriva dopo l'impatto
   await arco(b,p0,v3(T.x,.3,T.z),9,850);togli(b);
   if(nave){nave.colpi++;SND.boom();grida(pick(SCR[mondoScena]||SCR.baia),nave.colpi>=nave.len?'affonda':'preso');if(nave.colpi>=nave.len){setTimeout(()=>suonoFile('affondata',.8,'affondata'),450);if(Math.random()<.4)setTimeout(()=>SND.coro(),1200)};esplosione(T.x,.8,T.z,1.6,S);segnoFuoco(BP,x,y)}else{grida(pick(SCR[mondoScena]||SCR.baia),'beffa');const mm=mondoDi(x,y);inMondo(mm,()=>{SND.splash();spruzzo(T.x,T.z,2.3,0,S)});setTimeout(()=>inMondo(mm,()=>{SND.splash();spruzzo(T.x+.4,T.z-.3,1.5,0,S)}),260/SPEED);scuoti(320,.3);segnoMancato(BP,x,y)}
-  mondoScena='baia';hud();await volo({pos:v3(T.x+4,9,T.z+9),look:T},650,eIn);await attendi(200);const fine=await lampo();griglieVisibili(false);
+  mondoScena='baia';hud();await volo({pos:v3(T.x+4,9,T.z+9),look:T},650,eIn);await attendi(200);await vociFinite();const fine=await lampo();griglieVisibili(false);
   let sc;if(nave){const aff=nave.colpi>=nave.len;const gr=(nave.len==3?'G':'P')+(aff?'A':'C');sc=scegliScena(gr,nave.mondo);if(aff)nave.giu=true}else sc=scegliScena('M',mondoDi(x,y));
   const pr=scena(sc,nave?.tipo,nave?(EQUIP_MONDO[nave.mondo]||EQUIP)[nave.tipo]:[]);fine();await pr;
   if(nave?.giu)relitto(nave);hud();
@@ -1455,7 +1461,7 @@ function miraPirati(){const lib=[];for(let i=0;i<BM.nx;i++)for(let j=0;j<BM.ny;j
   // se una tua nave è già ferita, a volte i pirati provano lì vicino
   const ferite=mie.filter(n=>!n.giu&&n.colpi>0).flatMap(n=>celle(n));if(ferite.length&&rnd()<.4){const v=lib.filter(c=>ferite.some(f=>Math.abs(f.i-c.i)+Math.abs(f.j-c.j)==1));if(v.length)return pick(v)}
   return pick(lib)}
-async function turnoPirati(){const f=await lampo();metti(quadroLargo());f();griglieVisibili(false);
+async function turnoPirati(){await vociFinite();const f=await lampo();metti(quadroLargo());f();griglieVisibili(false);
   const b0=el('banner',IC.bandiera+' '+IC.bandiera+' '+IC.bandiera,[640,110],FX);await attendi(900);b0.remove();
   await narraNemico();
   const c=miraPirati();colpoP=c;colpiM.add(c.x+','+c.y);const nave=mie.find(n=>celle(n).some(d=>d.i==c.i&&d.j==c.j));const T=BM.pos(c.x,c.y);
@@ -1465,9 +1471,9 @@ async function turnoPirati(){const f=await lampo();metti(quadroLargo());f();grig
   const seg=grp(T.x,0,T.z,S);b.position.set(0,.6,0);seg.add(b);const an=add(new THREE.TorusGeometry(1.15,.2,8,28),0xE53935,0,.1,0,seg);an.rotation.x=P2;ogni.push(()=>{if(an.parent)an.scale.setScalar(1+Math.sin(ora/180)*.12)});
   modo='';stato='anim';PAN.style.display='none';await attendi(1100);FX.innerHTML='';togli(seg);
   if(nave){nave.colpi++;segnoFuoco(BM,c.x,c.y);SND.boom();esplosione(T.x,.8,T.z,1.3,S);const aff=nave.colpi>=nave.len;if(aff)nave.giu=true;hud();await attendi(500);
-    const fl=await lampo();const pr=scena(aff?'KA':scegliScena('K'),nave.tipo);fl();await pr;if(aff){nave.g.position.y=-1;nave.g.rotation.z=.15}}
+    await vociFinite();const fl=await lampo();const pr=scena(aff?'KA':scegliScena('K'),nave.tipo);fl();await pr;if(aff){nave.g.position.y=-1;nave.g.rotation.z=.15}}
   else{segnoMancato(BM,c.x,c.y);SND.splash();spruzzo(T.x,T.z,1.2,0,S);await attendi(900)}
-  hud();griglieVisibili(false);if(!mie.every(n=>n.giu))await Promise.all([narra(frase('nemicoFinito')),festaTuoTurno()])}
+  hud();griglieVisibili(false);if(!mie.every(n=>n.giu)){await vociFinite();await Promise.all([narra(frase('nemicoFinito')),festaTuoTurno()])}}
 
 // quando torna il tuo turno si fa festa SENZA toccare le barche: coriandoli e applauso (Valerio 9/12/2026: «non… muovi le mie barche, perché i bambini potrebbero pensare che sia cambiata la disposizione»)
 async function festaTuoTurno(){coriandoli();SND.applauso();await attendi(2300);FX.querySelectorAll('.coriandolo').forEach(e=>e.remove())}
