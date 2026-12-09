@@ -573,5 +573,35 @@
 "Vuoi andare a casa?": "e-d39cb16e03.mp3",
 "Adesso tocca al nemico. Vediamo se affonda le tue barche.": "e-7577d3803a.mp3",
 "Mica è finito! Adesso tocca a te!": "e-907357d0ba.mp3"
+},
+"turno-capitano": {
+"Ora tocca al nemico. Occhio, ciurma!": "e-917e1a109c.mp3"
+},
+"turno-mozzo": {
+"Aiuto! Adesso spara il nemico!": "e-354bf56e15.mp3"
+},
+"turno-nonno": {
+"Uffa, tocca al nemico. Io guardo.": "e-e923b2de0d.mp3"
+},
+"turno-ridolina": {
+"Ih ih! Ora tira il nemico!": "e-3d91c65d84.mp3"
+},
+"turno-lampo": {
+"Presto, presto! È il turno del nemico!": "e-8d29a424ea.mp3"
+},
+"turno-sussurrino": {
+"Shhh… ora spara il nemico.": "e-636b65595f.mp3"
+},
+"turno-cuoco": {
+"Mollo il mestolo: tocca al nemico!": "e-2d8e1b49f3.mp3"
+},
+"turno-gamba": {
+"Reggetevi forte, adesso spara il nemico!": "e-2060dba729.mp3"
+},
+"turno-marinella": {
+"Cannocchiale su: ora tira il nemico!": "e-f6e8f21a18.mp3"
+},
+"turno-gigante": {
+"Boom boom! Adesso tocca al nemico!": "e-06b7e640da.mp3"
 }
 }

@@ -1128,7 +1128,7 @@ function musica(m){if(navigator.webdriver)return;
   bh.onpointerdown=()=>{audio();chiediCasa()};UI.appendChild(bh);setInterval(()=>{bh.style.display=(window.G&&G.stato&&G.stato!='menu')?'flex':'none'},300)}
 
 // frasi del narratore nuove (Valerio 9/12/2026): turno del nemico (il bambino guarda e basta), conferma «casa», aiuto del test con le bandierine
-const FR_NUOVE={nemicoSpara:['Adesso tocca al nemico. Vediamo se affonda le tue barche.'],nemicoFinito:['Mica è finito! Adesso tocca a te!'],casa:['Vuoi andare a casa?'],testLeggi:['Tocca la X e la Y della bandiera!'],testMetti:['Tocca dove si incontrano i numeri!']};
+const FR_NUOVE={nemicoFinito:['Mica è finito! Adesso tocca a te!'],casa:['Vuoi andare a casa?'],testLeggi:['Tocca la X e la Y della bandiera!'],testMetti:['Tocca dove si incontrano i numeri!']};
 // il narratore parla e mostra la stessa frase in un fumetto: si vede e si sente (mai solo a schermo)
 // la voce che spiega è di una ragazza: è una giovane piratessa disegnata a cartone, grande, che muove la bocca, saluta e sbatte gli occhi (Valerio 9/12/2026: «metti una piratessa un po' più visibile… cartonata»)
 const PIRATA_SVG=`<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"><g stroke="#1d1d1d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
@@ -1158,6 +1158,70 @@ function piratessa(){const d=el('piratessa',PIRATA_SVG,[0,0],UI,'left:auto;top:a
 async function narra(t){const f=el('bub',t,[0,150],UI,'font-size:34px;pointer-events:none;z-index:40;left:50%!important;transform:translateX(-50%);max-width:900px;text-align:center;white-space:normal');
   const pira=piratessa();
   await Promise.all([parla(t),new Promise(r=>setTimeout(r,Math.max(2200,80*t.length)/SPEED))]);f.remove();pira.remove()}
+// DIECI PIRATI diversi per il turno del nemico: disegno, voce e frase propri; tutti e 10 prima di rivederne uno (Valerio 9/12/2026: «almeno 10 pirati diversi, con 10 voci diverse e 10 frasi diverse… sennò si annoia il bambino»)
+const TURNO=[{id:"capitano",nome:"Capitan Barbagrossa",t:"Ora tocca al nemico. Occhio, ciurma!"},{id:"mozzo",nome:"Mozzo Pulcino",t:"Aiuto! Adesso spara il nemico!"},{id:"nonno",nome:"Nonno Brontolo",t:"Uffa, tocca al nemico. Io guardo."},{id:"ridolina",nome:"Ridolina",t:"Ih ih! Ora tira il nemico!"},{id:"lampo",nome:"Lampo Chiacchierone",t:"Presto, presto! È il turno del nemico!"},{id:"sussurrino",nome:"Sussurrino",t:"Shhh… ora spara il nemico."},{id:"cuoco",nome:"Cuoco Pentolone",t:"Mollo il mestolo: tocca al nemico!"},{id:"gamba",nome:"Gambadilegno",t:"Reggetevi forte, adesso spara il nemico!"},{id:"marinella",nome:"Marinella",t:"Cannocchiale su: ora tira il nemico!"},{id:"gigante",nome:"Gigante Bum",t:"Boom boom! Adesso tocca al nemico!"}];
+function pirataTurnoSvg(d){const L='stroke="#1d1d1d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"';
+ const eye=x=>`<ellipse cx="${x}" cy="142" rx="10" ry="${d.sonno?3:14}" fill="#1d1d1d" stroke="none">${d.sonno?'':'<animate attributeName="ry" values="14;14;2;14" keyTimes="0;.9;.95;1" dur="3s" repeatCount="indefinite"/>'}</ellipse>${d.sonno?'':`<circle cx="${x+4}" cy="136" r="4" fill="#fff" stroke="none"/>`}`;
+ const CAP={
+  tricorno:`<path fill="${d.cap}" d="M40 96q42 4 50-34 18-48 60-48t60 48q8 38 50 34-30 30-110 4-80 26-110-4z"/><circle cx="150" cy="52" r="17" fill="#FFC300" stroke="none"/>`,
+  marinaio:`<path fill="${d.cap}" d="M86 98Q84 38 150 36t64 62q-64-24-128 0z"/><path fill="none" stroke="#1565C0" stroke-width="11" d="M92 82q58-22 116 0"/><circle cx="150" cy="30" r="14" fill="#E53935"/>`,
+  notte:`<path fill="${d.cap}" d="M78 108Q96 30 176 38q70 12 82 112-34-34-44-52-66-24-136 10z"/><circle cx="258" cy="156" r="17" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="9" d="M112 66q48-20 92 2"/>`,
+  bandana:`<path fill="${d.cap}" d="M76 112Q80 52 150 48q70 4 74 64-74-26-148 0z"/><path fill="${d.cap}" d="M220 98l40-12-14 30 22 24-46-14z"/><g fill="#fff" stroke="none"><circle cx="112" cy="78" r="7"/><circle cx="150" cy="68" r="7"/><circle cx="188" cy="80" r="7"/></g>`,
+  piuma:`<path fill="#E53935" d="M182 52q40-60 86-30-34 4-40 24 22-4 30 8-40 4-66 24z"/><ellipse cx="150" cy="82" rx="112" ry="22" fill="${d.cap}"/><path fill="${d.cap}" d="M100 80q4-56 50-56t50 56z"/>`,
+  cappuccio:`<path fill="${d.cap}" d="M62 190Q40 40 150 34t88 156q-16-20-22-64-14-50-66-52t-66 52q-6 44-22 64z"/>`,
+  cuoco:`<path fill="#fff" d="M102 92V62q-34-4-28-32t42-18q10-20 34-20t34 20q36-10 42 18t-28 32v30q-48-14-96 0z"/>`,
+  fiore:`<path fill="${d.cap}" d="M40 96q42 4 50-34 18-48 60-48t60 48q8 38 50 34-30 30-110 4-80 26-110-4z"/><g fill="#FF80AB"><circle cx="196" cy="50" r="12"/><circle cx="214" cy="64" r="12"/><circle cx="190" cy="72" r="12"/><circle cx="206" cy="82" r="12"/></g><circle cx="203" cy="67" r="9" fill="#FFC300"/>`,
+  calvo:`<path fill="none" stroke="#fff" stroke-width="9" d="M114 92q14-12 30-14"/>`};
+ const BARBA={grande:`<path fill="${d.pelo}" d="M80 160q-18 70 26 80 4 30 44 30t44-30q44-10 26-80-26 22-70 20t-70-20z"/>`,
+  lunga:`<path fill="${d.pelo}" d="M82 162q-6 90 68 150 74-60 68-150-30 26-68 22t-68-22z"/>`,
+  corta:`<path fill="${d.pelo}" d="M82 160q8 60 68 62t68-62q-30 28-68 24t-68-24z"/>`,
+  baffi:`<path fill="${d.pelo}" d="M150 168q-20-14-44 0-22 10-36-10 4 40 40 34 24 0 40-14 16 14 40 14 36 6 40-34-14 20-36 10-24-14-44 0z"/>`,no:''};
+ const OGGETTO={nessuno:'',
+  cannocchiale:`<g transform="rotate(-24 236 150)"><rect x="196" y="132" width="52" height="28" rx="6" fill="#FFC300"/><rect x="246" y="127" width="44" height="38" rx="7" fill="#8a4b24"/></g>`,
+  mestolo:`<path fill="none" stroke="#9E9E9E" stroke-width="15" d="M238 150L262 66"/><circle cx="266" cy="52" r="26" fill="#BDBDBD"/>`,
+  secchio:`<path fill="#42A5F5" d="M208 128h62l-8 56h-46z"/><path fill="none" d="M208 128q31-40 62 0"/>`,
+  uncino:`<path fill="none" stroke="#B0BEC5" stroke-width="15" d="M236 142v-34q2-30 30-24 18 8 6 28"/>`,
+  mappa:`<path fill="#F5DEB3" d="M204 96l28 10 30-12 22 10v62l-22-10-30 12-28-10z"/><path fill="none" stroke="#E53935" d="M222 126l36 22M258 126l-36 22"/>`,
+  campana:`<path fill="#FFC300" d="M214 160q6-60 24-60t24 60z"/><circle cx="238" cy="172" r="9" fill="#8a4b24"/>`,
+  dito:`<rect x="226" y="96" width="22" height="48" rx="11" fill="${d.pelle}"/>`};
+ return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg"><g ${L}>
+ ${d.codine?`<ellipse cx="70" cy="180" rx="30" ry="50" fill="${d.pelo}"/><ellipse cx="230" cy="180" rx="30" ry="50" fill="${d.pelo}"/>`:''}
+ <path fill="#37474F" d="M112 330h32v50h-44q-4-16 12-22zM156 330h32v28q16 6 12 22h-44z"/>
+ <path fill="${d.pant}" d="M96 292h108l12 50q-30 12-52 0l-14-22-14 22q-22 12-52 0z"/>
+ <path fill="${d.maglia}" d="${d.grosso?'M70 214q80-34 160 0l8 84H62z':'M106 208q44-18 88 0l14 90H92z'}"/>
+ ${d.righe?`<path fill="none" stroke="${d.righe}" stroke-width="13" d="M103 236h94M99 264h102"/>`:'<path fill="none" d="M150 214v66"/>'}
+ <path fill="#FFC300" d="M92 282h116v22H92z"/><rect x="136" y="280" width="28" height="26" rx="5" fill="#fff"/>
+ <path fill="${d.maglia}" d="M108 214q-34 12-46 58l26 12q10-32 32-44z"/><circle cx="73" cy="285" r="17" fill="${d.pelle}"/>
+ <g><animateTransform attributeName="transform" type="rotate" values="-8 190 224;18 190 224;-8 190 224" dur="${d.vel||0.9}s" repeatCount="indefinite"/>
+ <path fill="${d.maglia}" d="M184 212q34-2 56-44l-24-18q-18 32-42 36z"/>${OGGETTO[d.ogg]}<circle cx="236" cy="146" r="20" fill="${d.pelle}"/></g>
+ <ellipse cx="150" cy="142" rx="72" ry="68" fill="${d.pelle}"/>
+ ${d.calvo?'':`<path fill="${d.pelo}" d="M80 128q10-50 70-52 62 2 70 52-34-4-52-30-24 30-88 30z"/>`}
+ ${eye(123)}${d.benda?'<path fill="none" stroke-width="6" d="M90 112l114 52"/><ellipse cx="177" cy="142" rx="20" ry="18" fill="#1d1d1d"/>':eye(177)}
+ ${d.occhiali?'<g fill="none" stroke-width="6"><circle cx="123" cy="142" r="23"/><circle cx="177" cy="142" r="23"/><path d="M146 142h8"/></g>':''}
+ ${BARBA[d.barba]}
+ <ellipse cx="150" cy="${d.barba=='baffi'?200:192}" rx="19" ry="11" fill="#7B1F1F" stroke-width="6"><animate attributeName="ry" values="5;15;7;13;5" dur="0.55s" repeatCount="indefinite"/></ellipse>
+ <ellipse cx="150" cy="167" rx="12" ry="9" fill="${d.pelle}" stroke-width="5"/>
+ ${d.cerchi?`<circle cx="80" cy="174" r="12" fill="none" stroke="#FFC300"/><circle cx="220" cy="174" r="12" fill="none" stroke="#FFC300"/>`:''}
+ ${CAP[d.tipo]}</g></svg>`}
+const ASPETTO={
+ capitano:{tipo:'tricorno',cap:'#263238',pelle:'#FFCC9C',pelo:'#1f1f1f',barba:'grande',benda:1,maglia:'#C62828',pant:'#37474F',ogg:'nessuno',cerchi:1},
+ mozzo:{tipo:'marinaio',cap:'#fff',pelle:'#FFD9B3',pelo:'#F4C430',barba:'no',maglia:'#FFD54F',righe:'#1565C0',pant:'#1565C0',ogg:'secchio',vel:.5},
+ nonno:{tipo:'notte',cap:'#3949AB',pelle:'#F1C6A0',pelo:'#CFD8DC',barba:'lunga',occhiali:1,sonno:1,maglia:'#2E7D32',pant:'#4E342E',ogg:'nessuno',vel:2.4},
+ ridolina:{tipo:'bandana',cap:'#EC407A',pelle:'#FFCC9C',pelo:'#EF6C00',barba:'no',codine:1,maglia:'#FF9800',righe:'#fff',pant:'#6A1B9A',ogg:'campana',vel:.55},
+ lampo:{tipo:'piuma',cap:'#1565C0',pelle:'#E8B98A',pelo:'#5D4037',barba:'baffi',maglia:'#1E88E5',pant:'#0D47A1',ogg:'mappa',vel:.35},
+ sussurrino:{tipo:'cappuccio',cap:'#4A148C',pelle:'#C68642',pelo:'#212121',barba:'no',maglia:'#6A1B9A',pant:'#311B92',ogg:'dito',vel:2},
+ cuoco:{tipo:'cuoco',pelle:'#F6B98B',pelo:'#6D4C41',barba:'baffi',grosso:1,maglia:'#fff',pant:'#546E7A',ogg:'mestolo'},
+ gamba:{tipo:'bandana',cap:'#D32F2F',pelle:'#B97A50',pelo:'#6D3B17',barba:'corta',benda:1,maglia:'#795548',pant:'#263238',ogg:'uncino'},
+ marinella:{tipo:'fiore',cap:'#7B1FA2',pelle:'#D99A6C',pelo:'#1b1b1b',barba:'no',codine:1,maglia:'#00897B',righe:'#FFC300',pant:'#004D40',ogg:'cannocchiale'},
+ gigante:{tipo:'calvo',calvo:1,pelle:'#E8A87C',pelo:'#E65100',barba:'grande',grosso:1,cerchi:1,maglia:'#fff',righe:'#E53935',pant:'#1b5e20',ogg:'nessuno',vel:1.8}};
+function prossimoPirata(){let c=[],u='';try{c=JSON.parse(localStorage.getItem('bn-pirati-turno')||'[]');u=localStorage.getItem('bn-pirata-ultimo')||''}catch(e){}
+  c=c.filter(k=>ASPETTO[k]);if(!c.length){c=Object.keys(ASPETTO).sort(()=>Math.random()-.5);if(c[0]==u)c.push(c.shift())}
+  const k=c.shift();try{localStorage.setItem('bn-pirati-turno',JSON.stringify(c));localStorage.setItem('bn-pirata-ultimo',k)}catch(e){}return k}
+async function narraNemico(k=prossimoPirata()){const d=TURNO.find(x=>x.id==k),t=d.t;window.pirataTurno=k;(window.pirataTurnoLog=window.pirataTurnoLog||[]).push(k);
+  const f=el('bub',t,[0,150],UI,'font-size:34px;pointer-events:none;z-index:40;left:50%!important;transform:translateX(-50%);max-width:900px;text-align:center;white-space:normal');
+  const pira=el('piratessa pirata-turno',pirataTurnoSvg(ASPETTO[k]),[0,0],UI,'left:auto;top:auto;right:34px;bottom:6px;width:300px;height:400px');
+  await Promise.all([parla(t,{id:'turno-'+k,nome:d.nome}),new Promise(r=>setTimeout(r,Math.max(2600,80*t.length)/SPEED))]);f.remove();pira.remove()}
+window.narraNemico=narraNemico;
 // conferma prima di tornare a casa: due disegni, «resta» grande e illuminato, «esci» piccolo; toccare fuori = resta
 function chiediCasa(){if($('homeconf'))return;const c=document.createElement('div');c.id='homeconf';
   const casa="<svg width='90' height='90' viewBox='0 0 40 40'><path d='M5 20L20 6l15 14' fill='none' stroke='#fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/><path d='M10 18v16h20V18' fill='#fff' stroke='#fff' stroke-width='3' stroke-linejoin='round'/><rect x='17' y='24' width='7' height='10' fill='#1b1b1b'/></svg>";
@@ -1393,7 +1457,7 @@ function miraPirati(){const lib=[];for(let i=0;i<BM.nx;i++)for(let j=0;j<BM.ny;j
   return pick(lib)}
 async function turnoPirati(){const f=await lampo();metti(quadroLargo());f();griglieVisibili(false);
   const b0=el('banner',IC.bandiera+' '+IC.bandiera+' '+IC.bandiera,[640,110],FX);await attendi(900);b0.remove();
-  await narra(frase('nemicoSpara'));
+  await narraNemico();
   const c=miraPirati();colpoP=c;colpiM.add(c.x+','+c.y);const nave=mie.find(n=>celle(n).some(d=>d.i==c.i&&d.j==c.j));const T=BM.pos(c.x,c.y);
   const p0=forte.userData.bocca.clone();const b=palla(p0.x,p0.y,p0.z,1.6,S);SND.boom();fumo(p0.x,p0.y,p0.z,4,1,S);SND.fiuu();await arco(b,p0,v3(T.x,.4,T.z),10,1400);
   // la palla nemica cade da sola: il bambino NON fa niente, guarda soltanto (Valerio 9/12/2026: «si confonde e pensa di essere lui ad attaccare»)
@@ -1405,9 +1469,8 @@ async function turnoPirati(){const f=await lampo();metti(quadroLargo());f();grig
   else{segnoMancato(BM,c.x,c.y);SND.splash();spruzzo(T.x,T.z,1.2,0,S);await attendi(900)}
   hud();griglieVisibili(false);if(!mie.every(n=>n.giu))await Promise.all([narra(frase('nemicoFinito')),festaTuoTurno()])}
 
-// quando torna il tuo turno le tue barche saltano una dopo l'altra, la seconda volta con la giravolta (Valerio 9/12/2026: «mettici un'animazione simpatica»)
-async function festaTuoTurno(){const vive=mie.filter(n=>!n.giu&&n.g);for(let r=0;r<2;r++)await Promise.all(vive.map((n,k)=>attendi(k*170).then(async()=>{const g=n.g,y=g.position.y,s=g.scale.clone(),ry=g.rotation.y;SND.boing();
-  await anim(520,t=>{const h=Math.sin(t*Math.PI);g.position.y=y+h*2.2;g.scale.copy(s).multiplyScalar(1+h*.45);g.rotation.y=r?ry+t*Math.PI*2:ry+Math.sin(t*Math.PI*4)*.25});g.position.y=y;g.scale.copy(s);g.rotation.y=ry;const c=centro(BM,n);SND.splash();spruzzo(c.x,c.z,1.1,0,S)})))}
+// quando torna il tuo turno si fa festa SENZA toccare le barche: coriandoli e applauso (Valerio 9/12/2026: «non… muovi le mie barche, perché i bambini potrebbero pensare che sia cambiata la disposizione»)
+async function festaTuoTurno(){coriandoli();SND.applauso();await attendi(2300);FX.querySelectorAll('.coriandolo').forEach(e=>e.remove())}
 
 // ---------- fine livello ----------
 function salvaFatto(n){try{const f=JSON.parse(localStorage.getItem('bn-fatti')||'[]');if(!f.includes(n))f.push(n);localStorage.setItem('bn-fatti',JSON.stringify(f))}catch(e){}}
