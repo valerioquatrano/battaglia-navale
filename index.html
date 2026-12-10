@@ -54,6 +54,7 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 .flotta .ico{font-size:28px}
 .ic{width:1em;height:1em;vertical-align:-.12em;display:inline-block}
 
+#gratis .palla{display:inline-block;width:54px;height:54px;margin:0 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a93a6,#1b1b1b 70%);border:4px solid #fff;box-shadow:0 0 0 3px #1b1b1b;animation:palla .8s ease-in-out infinite}@keyframes palla{50%{transform:translateY(-10px) scale(1.08)}}
 #test{position:absolute;left:0;top:0;width:1280px;height:800px;background:#FFF6E0;z-index:30;font-family:"Segoe UI",system-ui,sans-serif}
 #test .tt{position:absolute;left:0;width:1280px;top:18px;text-align:center;font:900 46px/1 "Arial Black",Arial;color:#1b1b1b}
 #test .tp{position:absolute;right:50px;top:150px;display:flex;flex-direction:column;gap:16px;align-items:center}
@@ -64,8 +65,11 @@ html,body{height:100%;background:#0d2b45;overflow:hidden;font-family:"Segoe UI R
 #test .tbox .v.pieno{border-style:solid;border-color:#1b1b1b}
 #test .tg{position:absolute;display:grid}
 #test .c{border:2px solid #7aa7cf;background:#EAF6FF;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:38px}
-#test .c.zx::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2px;background:#1b2a4a}
-#test .c.zy::after{content:"";position:absolute;top:50%;left:0;right:0;height:5px;margin-top:-2px;background:#1b2a4a}
+#test .tax,#test .tay{position:absolute;pointer-events:none;z-index:3;border-radius:6px;border:2px solid #1b1b1b;box-sizing:border-box}
+#test .tax{width:12px;background:repeating-linear-gradient(180deg,#F08A24 0 18px,#FFE0BF 18px 28px);animation:tgiu .7s linear infinite}
+#test .tay{height:12px;background:repeating-linear-gradient(90deg,#FFE0BF 0 10px,#2FA84F 10px 28px);animation:tsin .7s linear infinite}
+#test .tzero{position:absolute;pointer-events:none;z-index:4;width:18px;height:18px;margin:5px;border-radius:50%;background:#1b2a4a;border:3px solid #fff;box-sizing:border-box;animation:tzp 1s ease-in-out infinite}
+@keyframes tgiu{to{background-position:0 28px}}@keyframes tsin{to{background-position:-28px 0}}@keyframes tzp{50%{transform:scale(1.4)}}#test .tl.z0{position:relative;z-index:5}
 @keyframes tutpulsa{50%{transform:scale(1.18)}}
 #test .c.g1{background:#8BE28B;box-shadow:inset 0 0 0 5px #1f8a3e}#test .c.g0{background:#FF9A9A;box-shadow:inset 0 0 0 5px #E53935}
 #test .tl{display:flex;align-items:center;justify-content:center;font:900 28px/1 "Arial Black",Arial;color:#fff;border-radius:50%;border:3px solid #1b1b1b;cursor:pointer;margin:auto}
@@ -480,7 +484,7 @@ function zoneMondi(B,vero=true){const ms=new Set(LV.pir.map(p=>p[1]));if(ms.size
 function orienta(g,n){g.rotation.y=g.userData.fisso?(n.oriz?0:P2):(n.oriz?P2:0)}
 
 // ---------- stato del gioco ----------
-let liv=1,LV=null,BP=null,BM=null,pirati=[],mie=[],colpiP=new Set(),colpiM=new Set(),tiri=0,stato='menu',sel={x:null,y:null},ultimaScena={},dim=null,ultimoTipo='',colpoP=null,fineLettura=null;
+let liv=1,LV=null,BP=null,BM=null,pirati=[],mie=[],colpiP=new Set(),colpiM=new Set(),tiri=0,gratis=0,stato='menu',sel={x:null,y:null},ultimaScena={},dim=null,ultimoTipo='',colpoP=null,fineLettura=null;
 // solo per le prove automatiche (foto da vicino)
 window._dbg={get nuovo(){return nuovo},get posa(){return posa},get cam(){return cam},get palco(){return palco},get THREE(){return THREE}};
 const G=window.G={get stato(){return stato},get liv(){return liv},get pirati(){return pirati.map(n=>({tipo:n.tipo,celle:celle(n).map(c=>[c.i+LV.x[0],c.j+LV.y[0]]),colpi:n.colpi,giu:n.giu,mondo:n.mondo}))},
@@ -1385,7 +1389,7 @@ function piazzaPirati(){const val=n=>celle(n).map(c=>[c.i+LV.x[0],c.j+LV.y[0]]);
     return}}
 async function iniziaLivello(n,rip){if(!rip&&!Q.get('livello'))cancellaPartita();naviMenu.forEach(togli);naviMenu=[];pappEl?.remove();pappEl=null;liv=n;LV=LIV[n];frasiLivello(n);stato='prepara';modo='';togliEtichette();PAN.style.display='none';$('menu')?.remove();$('avanti')?.remove();FX.innerHTML='';
   for(const B of [BP,BM])if(B)togli(B.g);mie.forEach(m=>{togli(m.g);m.giro?.remove()});
-  colpiP=new Set();colpiM=new Set();tiri=0;sel={x:null,y:null};ultimoTipo='';colpoP=null;G.vinto=null;
+  colpiP=new Set();colpiM=new Set();tiri=0;gratis=0;$('gratis')?.remove();sel={x:null,y:null};ultimoTipo='';colpoP=null;G.vinto=null;
   applicaScenario(LV.sc);const nx=LV.x[1]-LV.x[0]+1,ny=LV.y[1]-LV.y[0]+1;
   dim={pz:0,pd:ny*C,mz:ny*C+12,larg:nx*C/2};BP=faiQuadrante(LV.x,LV.y,0,dim.pz,'pirati');BM=faiQuadrante(LV.x,LV.y,0,dim.mz,'mio');zoneMondi(BP,true);zoneMondi(BM,false);
   faiDeco(LV.sc,dim);luceSu(0,dim.mz/2);piazzaPirati();
@@ -1444,13 +1448,15 @@ function finePiazza(){$('via')?.remove();$('dado')?.remove();mie.forEach(n=>{n.g
 async function versoMira(prima=false){window.cannone=0;stato='anim';modo='';griglieVisibili(false);togliEtichette();PAN.style.display='none';
   if(prima){await volo(quadroLargo(),1300);await attendi(400)}
   luceSu(BP.cx,BP.cz);griglieVisibili(true);await volo(quadroDritto(BP),prima?1300:700);
-  sel={x:null,y:null};nascondiSel(BP);modo='mira';stato='mira';faiEtichette(BP);PAN.style.display='flex';aggiornaPannello();
+  sel={x:null,y:null};nascondiSel(BP);modo='mira';stato='mira';faiEtichette(BP);PAN.style.display='flex';aggiornaPannello();mostraGratis();
   if(LV.pappagallo)pappagalloDice()}
+// i colpi in più si vedono: una palla di cannone disegnata per ogni colpo (niente scritte)
+function mostraGratis(){$('gratis')?.remove();if(!gratis||!LV.spara)return;const b=el('','<span class="palla"></span>'.repeat(gratis),[988,580],UI,'position:absolute;pointer-events:none;white-space:nowrap');b.id='gratis';SND.ok()}
 function pappagalloDice(){const vive=pirati.filter(n=>!n.giu).flatMap(n=>celle(n)).filter(c=>!colpiP.has((c.i+LV.x[0])+','+(c.j+LV.y[0])));if(!vive.length)return;
   const c=pick(vive),x=c.i+LV.x[0],y=c.j+LV.y[0];pappEl?.remove();pappEl=el('bub',`${IC.pappagallo} <span style="color:#d46f0c">${numTxt(x)}</span> , <span style="color:#1f8a3e">${numTxt(y)}</span>`,[1065,128],UI,'font-size:44px;pointer-events:none');
   const num=pappEl.querySelectorAll('span');num.forEach(s=>s.style.visibility='hidden');parla(numParla(x)+', '+numParla(y)+'!');SND.qua();setTimeout(()=>num.forEach(s=>s.style.visibility='visible'),1500/SPEED);G.pappagallo=[x,y]}
 async function fuoco(){if(stato!='mira')return;const x=sel.x,y=sel.y,k=x+','+y;if(x==null||y==null||colpiP.has(k))return;
-  stato='anim';modo='';window.cannone=window.nCannone=(window.nCannone||0)+1;colpiP.add(k);tiri++;PAN.style.display='none';togliEtichette();pappEl?.remove();pappEl=null;
+  stato='anim';modo='';window.cannone=window.nCannone=(window.nCannone||0)+1;colpiP.add(k);tiri++;PAN.style.display='none';togliEtichette();pappEl?.remove();pappEl=null;$('gratis')?.remove();
   const i=x-LV.x[0],j=y-LV.y[0],nave=pirati.find(n=>celle(n).some(c=>c.i==i&&c.j==j));G.ultimoColpo={x,y,nave:nave?nave.tipo:null};
   const T=BP.pos(x,y);mondoScena=mondoDi(x,y);mostraSel(BP,x,y);mostraNumeri(BP,x,y);await attendi(300);
   await volo(quadroLargo(),550);
@@ -1463,7 +1469,8 @@ async function fuoco(){if(stato!='mira')return;const x=sel.x,y=sel.y,k=x+','+y;i
   const pr=scena(sc,nave?.tipo,nave?(EQUIP_MONDO[nave.mondo]||EQUIP)[nave.tipo]:[]);fine();await pr;
   if(nave?.giu)relitto(nave);hud();
   if(pirati.every(n=>n.giu))return vittoria();
-  const tocca=LV.spara&&(!LV.ogni||tiri%LV.ogni==0);salvaPartita(tocca?'pirati':'mira');
+  if(gratis>0)gratis--;if(nave?.giu)gratis=2; // barca affondata: 2 colpi in più (Valerio 10/12/2026: «non voglio che si annoi»)
+  const tocca=LV.spara&&!gratis&&(!LV.ogni||tiri%LV.ogni==0);salvaPartita(tocca?'pirati':'mira');
   if(tocca){await turnoPirati();if(mie.every(n=>n.giu))return sconfitta();salvaPartita('mira')}
   const f2=await lampo();metti(quadroLargo());f2();await versoMira()}
 function relitto(n){const g=modelloNave(n,false);const c=centro(BP,n);BP.segni.add(g);const terra=n.mondo&&n.mondo!='baia';g.position.set(c.x,terra?.05:-.9,c.z);orienta(g,n);g.rotation.z=terra?.15:.12;if(terra)g.scale.y=.45;n.relitto=g}
@@ -1500,7 +1507,7 @@ function fatti(){try{return JSON.parse(localStorage.getItem('bn-fatti')||'[]')}c
 // ---------- continua dove ero (Valerio 8/12/2026: «Sì, aggiungi il continua dove ero») ----------
 // Si salva la partita dopo il piazzamento e dopo ogni tiro completo (tuo e dei pirati); si cancella a fine livello o con «nuova partita».
 // Si salvano le POSIZIONI delle navi (non il seme: rnd è condiviso con le decorazioni) e le caselle sparate; colpi e navi giù si ricalcolano da lì, così non possono essere incoerenti.
-function salvaPartita(turno){if(Q.get('livello')||!LV)return;try{localStorage.setItem('bn-partita',JSON.stringify({v:1,liv,tiri,turno,seme,pir:pirati.map(n=>({t:n.tipo,m:n.mondo,i:n.i,j:n.j,o:n.oriz})),mie:mie.map(n=>({t:n.tipo,i:n.i,j:n.j,o:n.oriz})),cP:[...colpiP],cM:[...colpiM]}))}catch(e){}}
+function salvaPartita(turno){if(Q.get('livello')||!LV)return;try{localStorage.setItem('bn-partita',JSON.stringify({v:1,liv,tiri,g:gratis,turno,seme,pir:pirati.map(n=>({t:n.tipo,m:n.mondo,i:n.i,j:n.j,o:n.oriz})),mie:mie.map(n=>({t:n.tipo,i:n.i,j:n.j,o:n.oriz})),cP:[...colpiP],cM:[...colpiM]}))}catch(e){}}
 function cancellaPartita(){try{localStorage.removeItem('bn-partita')}catch(e){}}
 function leggiPartita(){if(Q.get('livello'))return null;let raw=null;try{raw=localStorage.getItem('bn-partita')}catch(e){return null}if(!raw)return null;
   try{const s=JSON.parse(raw),I=Number.isInteger;if(!s||s.v!==1||!I(s.liv)||s.liv<1||s.liv>=LIV.length||!I(s.tiri)||s.tiri<0||!['mira','pirati'].includes(s.turno))throw 0;
@@ -1515,7 +1522,7 @@ function leggiPartita(){if(Q.get('livello'))return null;let raw=null;try{raw=loc
     if(sp(s.cP,P)||(L.spara&&sp(s.cM,M))||(!L.spara&&s.cM.length))throw 0; // partita già finita: non si riprende
     return s}catch(e){cancellaPartita();return null}}
 async function riprendi(s){
-  colpiP=new Set(s.cP);colpiM=new Set(s.cM);tiri=s.tiri;
+  colpiP=new Set(s.cP);colpiM=new Set(s.cM);tiri=s.tiri;gratis=Number.isInteger(s.g)&&s.g>0&&s.g<=2?s.g:0;
   const dentro=(n,set)=>celle(n).filter(c=>set.has((c.i+LV.x[0])+','+(c.j+LV.y[0]))).length;
   s.pir.forEach((d,k)=>{const n=pirati[k];n.i=d.i;n.j=d.j;n.oriz=d.o;n.colpi=dentro(n,colpiP);n.giu=n.colpi>=n.len});
   mie.forEach((n,k)=>{const d=s.mie[k];n.i=d.i;n.j=d.j;n.oriz=d.o;n.colpi=dentro(n,colpiM);n.giu=n.colpi>=n.len;
@@ -1573,6 +1580,8 @@ async function testAssi(){if(navigator.webdriver&&!Q.get('test')&&!Q.get('tutori
   ys.forEach(y=>{const l=document.createElement('div');l.className='tl y';l.textContent=numTxt(y);l.style.width=l.style.height=(cs-12)+'px';G_.appendChild(l);labY[y]=l;
     xs.forEach(x=>{const c=document.createElement('div');c.className='c'+(x==0?' zx':'')+(y==0?' zy':'');c.style.fontSize=(cs*.6)+'px';G_.appendChild(c);cel[x+','+y]=c})});
   G_.appendChild(document.createElement('div'));xs.forEach(x=>{const l=document.createElement('div');l.className='tl x';l.textContent=numTxt(x);l.style.width=l.style.height=(cs-12)+'px';G_.appendChild(l);labX[x]=l});
+  {const zx=cs*(1+xs.indexOf(0))+cs/2,zy=cs*ys.indexOf(0)+cs/2,asse=(k,st)=>{const d=document.createElement('div');d.className=k;d.style.cssText=st;G_.appendChild(d)};
+   asse('tax',`left:${zx-6}px;top:0;height:${cs*ys.length+6}px`);asse('tay',`top:${zy-6}px;left:${cs-6}px;width:${cs*xs.length+6}px`);asse('tzero',`left:${zx-14}px;top:${zy-14}px`);labX[0].classList.add('z0');labY[0].classList.add('z0')}
   const P_=document.createElement('div');P_.className='tp';P_.innerHTML='<div class="tbox"><div class="l x">X</div><div class="v" id="tvx"></div></div><div class="tbox"><div class="l y">Y</div><div class="v" id="tvy"></div></div>';T.appendChild(P_);
   const par=document.createElement('div');par.className='tpar';par.innerHTML=IC.pappagallo;T.appendChild(par);
   const vx=P_.querySelector('#tvx'),vy=P_.querySelector('#tvy'),pro=T.querySelector('.pro'),pallini=[];
@@ -1583,7 +1592,7 @@ async function testAssi(){if(navigator.webdriver&&!Q.get('test')&&!Q.get('tutori
   if(Q.get('tutorial')||!vistoTut)await tutorialAssi(T,{xs,ys,cs,gx,gy,cel,labX,labY,vx,vy,mostra});
   let prec=null,giuste=0;const N=4;
   for(let k=0;k<N;k++){
-    let qx,qy;do{qx=pick(xs);qy=pick(ys)}while(prec&&prec[0]==qx&&prec[1]==qy);prec=[qx,qy];
+    let qx,qy;do{qx=pick(xs);qy=pick(ys)}while(qx==qy||(prec&&(prec[0]==qx||prec[1]==qy)));prec=[qx,qy];
     const leggi=k%2==0;G.testQ={leggi,qx,qy,k,xs,ys};mostra(vx,leggi?null:qx);mostra(vy,leggi?null:qy);
     Object.values(cel).forEach(c=>{c.className=c.className.replace(/ ?(g1|g0)/g,'');c.innerHTML=''});[...Object.values(labX),...Object.values(labY)].forEach(l=>l.classList.remove('sc','giusto','sbagliato'));
     pro.innerHTML=Array.from({length:N},(_,i)=>i<k?(pallini[i]?IC.verde:IC.rosso):(i==k?IC.giallo:IC.bianco)).join(' ');
