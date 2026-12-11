@@ -1665,7 +1665,7 @@ function ciclo(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;ora+=dt*1000;
 // Una sola volta (?tutgioco=1 lo forza; le prove automatiche lo saltano). Il Capitano Salmastro parla (voce registrata + fumetto) e la manina mostra:
 // 1) piazzamento: trascina una nave sul mare e poi premi il bottone giallo ▶; 2) mira: tocca un numero arancione (X), un numero verde (Y), poi il bottone del cannone.
 // Facoltativo, come la presentazione: «Se vuoi giocare subito, premi qui.» con la freccia. La manina mostra soltanto: il bambino poi fa da solo.
-const FRASI_TUT={nave:'Prima metti le tue tre navi sul mare!',trascina:'Trascinale con il dito!',via:'Quando le hai messe tutte, premi la freccia!',mare:'Ecco il mare dei nemici: le loro navi sono nascoste!',x:'Tocca un numero arancione: è la X!',y:'Poi tocca un numero verde: è la Y!',fuoco:'Adesso premi il bottone: fuoco!',via2:'Fa boom! Ora tocca a te: scegli un numero arancione!'};
+const FRASI_TUT={nave:'Prima metti le tue tre navi sul mare!',trascina:'Trascinale con il dito!',via:'Quando le hai messe tutte, premi la freccia!',mare:'Ecco il mare dei nemici: le loro navi sono nascoste!',x:'Tocca un numero arancione: è la X!',y:'Poi tocca un numero verde: è la Y!',fuoco:'Adesso premi il bottone: fuoco!',cart1:'Questi sono i piani cartesiani!',cart2:'Solo un genio di Einstein Coding come te li conosce!',nemico:'Fa boom! Attenzione: anche il nemico può colpire le tue navi!',via2:'Ora tocca a te: scegli un numero arancione!'};
 const tutDaVedere=()=>{if(liv!==1||window.tutSaltato)return false;if(Q.get('tutgioco'))return true;if(navigator.webdriver)return false;try{return !localStorage.getItem('bn-tut-gioco')}catch(e){return true}};
 const tutCentro=e=>{const r=e.getBoundingClientRect(),u=UI.getBoundingClientRect();return[(r.left+r.width/2-u.left)/u.width*1280,(r.top+r.height/2-u.top)/u.height*800]};
 async function tutorialGioco(fase){
@@ -1701,8 +1701,9 @@ async function tutorialGioco(fase){
       const lab=(a,v)=>etichette.find(e=>e.dataset.ax==a&&+e.dataset.v==v);
       if(!salta){const e=lab('x',3),[x,y]=tutCentro(e);anello(x,y,48);await Promise.all([dici(FRASI_TUT.x),vai(x,y,1000)]);await tocca();if(!salta){scegli('x',3)}await pausa(500);togliAnelli()}
       if(!salta){const e=lab('y',2),[x,y]=tutCentro(e);anello(x,y,48);await Promise.all([dici(FRASI_TUT.y),vai(x,y,1000)]);await tocca();if(!salta){scegli('y',2)}await pausa(500);togliAnelli()}
+      if(!salta){await dici(FRASI_TUT.cart1);await dici(FRASI_TUT.cart2)}
       if(!salta){const [x,y]=tutCentro(FU);{const r=anello(x,y,10);r.style.cssText+=`;left:${x-172}px;top:${y-72}px;width:344px;height:144px;border-radius:40px`};await Promise.all([dici(FRASI_TUT.fuoco),vai(x,y,1000)]);await tocca();togliAnelli();if(!salta){const Tp=BP.pos(3,2);SND.boom();esplosione(Tp.x,.8,Tp.z,1.6,S);scuoti(300,.3)}await pausa(400)}
-      if(!salta){await dici(FRASI_TUT.via2)}
+      if(!salta){await dici(FRASI_TUT.nemico);await dici(FRASI_TUT.via2)}
       try{localStorage.setItem('bn-tut-gioco','1')}catch(e){}
     }
   }catch(e){console.error(e);window.errore=String(e.stack||e)}
@@ -1802,7 +1803,7 @@ function introStiva(parte=1){return new Promise(finito=>{
   const comincia=()=>{
     salta=el('',"<svg width='70' height='40' viewBox='0 0 70 40'><path d='M8 6L32 20L8 34ZM36 6L60 20L36 34Z' fill='#1b1b1b' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg><div>"+SALTA_T[0].t+"</div>",[0,0],UI);salta.id='intro-salta';salta.style.left=salta.style.top='';salta.onpointerdown=()=>{audio();SND.clic();chiudi()};
     fr=el('',"<svg width='60' height='70' viewBox='0 0 60 70'><path d='M20 5H40V36H55L30 65L5 36H20Z' fill='#FD42D2' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg>",[0,0],UI);fr.id='intro-freccia';fr.style.left=fr.style.top=''};
-  const fine=async()=>{SND.fanfara();SND.coro();await pausa(600);vivo();const giu=await lampo(450);chiudi();await giu()};
+  const fine=async()=>{SND.fanfara();await pausa(600);vivo();const giu=await lampo(450);chiudi();await giu()};
   const recita1=async()=>{
     await dici(SALTA_T[0].t,'narratore',false);fr?.remove();
     a([2.6,3,11],[.6,1.8,0],4200);
@@ -1814,7 +1815,7 @@ function introStiva(parte=1){return new Promise(finito=>{
     await muoviPosa({tx:0,tz:0,ox:0,ty:-.7},400);SND.boing();await Promise.all([anim(700,t=>{p.rotation.y=RY0+(.1-RY0)*t;posaC.ty=-.7*(1-t)},eIO),a([.5,3.1,10.2],[.2,1.85,0],800)]);vivo();
     await dici(FRASI_INTRO[2].t);
     muoviPosa({sx:.1,sy:.05,sz:1,ox:.18},450);a([.25,2.9,9.2],[.15,1.95,0],2400);await dici(FRASI_INTRO[3].t);
-    await muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1,ox:0,tx:-.1},400);SND.coro();await dici(FRASI_INTRO[4].t);
+    await muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1,ox:0,tx:-.1},400);await dici(FRASI_INTRO[4].t);
     // si alza, viene avanti davanti al tavolo, brinda
     muoviPosa({g:0},350);const y0=p.position.y;SND.boing();await Promise.all([anim(600,t=>{p.position.set(-.9*t,y0*(1-t)+Math.sin(t*Math.PI)*.4,1.9*t)},eOut),a([.2,3,12],[-.4,2,1],900)]);vivo();
     SND.fanfara();anim(1500,t=>{p.position.y=Math.abs(Math.sin(t*Math.PI*3))*.4});await dici(FRASI_INTRO[5].t);
