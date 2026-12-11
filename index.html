@@ -1825,7 +1825,7 @@ function introStiva(parte=1){return new Promise(finito=>{
     muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1},300);await fine()};
   const recita2=async()=>{
     await dici(SALTA_T[0].t,'narratore',false);fr?.remove();
-    muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1},400);SND.coro();a([.8,3.1,10.4],[.1,2,0],3000);await dici(FRASI_SECONDA[0].t);
+    muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1},400);a([.8,3.1,10.4],[.1,2,0],3000);await dici(FRASI_SECONDA[0].t);
     await muoviPosa({sx:.1,sy:.05,sz:1,dx:-.45,dy:-.3,dz:.84},350);await dici(FRASI_SECONDA[1].t);
     // si alza davanti al tavolo e mostra la carta con gli assi
     muoviPosa({g:0},350);const y0=p.position.y;SND.boing();await Promise.all([anim(600,t=>{p.position.set(.7*t,y0*(1-t)+Math.sin(t*Math.PI)*.4,1.9*t)},eOut),a([-.3,3.2,12],[-.4,1.95,0],900)]);vivo();
