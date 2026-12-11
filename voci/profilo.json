@@ -94,6 +94,15 @@
     220,
     560
    ]
+  },
+  "turno-salmastro": {
+   "personaggio": "Capitano Salmastro, vecchio capitano dell'introduzione",
+   "tipo": "umano",
+   "effetto": "nessuno",
+   "tono_hz": [
+    80,
+    260
+   ]
   }
  }
 }

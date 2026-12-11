@@ -572,7 +572,8 @@
 "Tocca la X e la Y della bandiera!": "e-658a8d5efe.mp3",
 "Vuoi andare a casa?": "e-d39cb16e03.mp3",
 "Adesso tocca al nemico. Vediamo se affonda le tue barche.": "e-7577d3803a.mp3",
-"Mica è finito! Adesso tocca a te!": "e-907357d0ba.mp3"
+"Mica è finito! Adesso tocca a te!": "e-907357d0ba.mp3",
+"Se vuoi giocare subito, premi qui.": "e-03628de925.mp3"
 },
 "turno-capitano": {
 "Ora tocca al nemico. Occhio, ciurma!": "e-917e1a109c.mp3",
@@ -613,5 +614,22 @@
 "turno-gigante": {
 "Boom boom! Adesso tocca al nemico!": "e-06b7e640da.mp3",
 "Boom boom! Ora tocca a te!": "e-69d3316eee.mp3"
+},
+"turno-salmastro": {
+"Uffa! I miei nemici vincono sempre!": "e-a26eb50a9f.mp3",
+"Mi servirebbe un piccolo genio…": "e-7e0508615e.mp3",
+"Ah! Ma tu studi da Einstein Coding?": "e-2c4f5633d2.mp3",
+"Sei proprio quello che mi serve!": "e-406afe67d6.mp3",
+"Ti arruolo tra i miei bucanieri!": "e-75de82eea6.mp3",
+"Partiamo alla volta dei 7 mari!": "e-e3aacf0bc0.mp3",
+"Dobbiamo abbattere i nostri nemici!": "e-22e6afdadb.mp3",
+"Ho solo vagabondi e gente di malaffare!": "e-0de6f44816.mp3",
+"Mi serve un genio come te!": "e-6ec07d0705.mp3",
+"Perfetto! Hai fatto un ottimo lavoro!": "e-5d183136e4.mp3",
+"È proprio quello di cui avevo bisogno!": "e-8f160b13e3.mp3",
+"Un genio che sa combattere…": "e-45c47b4576.mp3",
+"…sugli assi cartesiani dei 7 mari!": "e-3e741ddaf6.mp3",
+"Ora però la sfida si fa più complicata!": "e-062c5e61f0.mp3",
+"Mi raccomando, devi padroneggiare gli assi cartesiani come un vero Einstein!": "e-ecafe3b53e.mp3"
 }
 }
