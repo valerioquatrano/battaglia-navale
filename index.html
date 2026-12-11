@@ -1428,6 +1428,7 @@ async function mettiNavi(){metti(quadroDritto(BM));luceSu(BM.cx,BM.cz);griglieVi
   const dado=el('btn giallo',IC.dado,[920,670],UI,'width:130px;height:110px;font-size:58px;background:#fff');dado.id='dado';
   dado.onpointerdown=()=>{audio();SND.clic();casuale()};via.onpointerdown=()=>{if(via.classList.contains('acceso')){audio();SND.clic();finePiazza()}};
   stato='piazza';modo='piazza';
+  if(tutDaVedere()){await tutorialGioco('piazza');return}
   // il gesto si mostra: la prima nave vola da sola sul quadrante e torna al molo
   demo={stop:false};const dm=demo;await attendi(500);const n=mie[0],p0=n.g.position.clone(),pf=centro(BM,{...n,i:1,j:3,oriz:true});pf.y=-.2;
   if(dm.stop||stato!='piazza')return;const fr=frecciaTratteggiata(scr(p0),scr(pf));
@@ -1469,6 +1470,7 @@ async function versoMira(prima=false){window.cannone=0;stato='anim';modo='';grig
   if(prima){await volo(quadroLargo(),1300);await attendi(400)}
   luceSu(BP.cx,BP.cz);griglieVisibili(true);await volo(quadroDritto(BP),prima?1300:700);
   sel={x:null,y:null};nascondiSel(BP);modo='mira';stato='mira';faiEtichette(BP);PAN.style.display='flex';aggiornaPannello();mostraGratis();
+  if(prima&&tutDaVedere())await tutorialGioco('mira');
   if(LV.pappagallo)pappagalloDice()}
 // i colpi in più si vedono: una palla di cannone disegnata per ogni colpo (niente scritte)
 function mostraGratis(){$('gratis')?.remove();if(!gratis||!LV.spara)return;const b=el('','<span class="palla"></span>'.repeat(gratis),[988,580],UI,'position:absolute;pointer-events:none;white-space:nowrap');b.id='gratis';SND.ok()}
@@ -1639,7 +1641,7 @@ async function sconfitta(){stato='anim';cancellaPartita();const f=await lampo();
 // ---------- menu dei livelli ----------
 function chiediDaCapo(){const c=document.createElement('div');c.id='conferma';c.innerHTML='<div class="q">Cancello tutti i livelli?</div><div class="bb"><div class="no">NO</div><div class="si">SÌ</div></div>';
   c.querySelector('.no').onpointerdown=()=>{audio();SND.clic();c.remove()};
-  c.querySelector('.si').onpointerdown=()=>{audio();SND.clic();try{localStorage.removeItem('bn-partita');localStorage.removeItem('bn-fatti')}catch(e){}c.remove();$('menu')?.remove();menu()};
+  c.querySelector('.si').onpointerdown=()=>{audio();SND.clic();try{['bn-partita','bn-fatti','bn-intro','bn-tut-gioco','bn-tut-assi','bn-pirati-turno','bn-pirata-ultimo'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('bn-annunci')}catch(e){}window.tutSaltato=false;window.nAnnunci=0;c.remove();$('menu')?.remove();stato='menu';dopoIntro()}; // Valerio 11/12/2026: «se faccio da capo devo rivedere tutto, anche il tutorial e il video iniziale»
   UI.appendChild(c)}
 function menu(){stato='menu';modo='';PAN.style.display='none';togliEtichette();$('hud').innerHTML='';const sv=leggiPartita(),f=fatti(),pross=sv?-1:(LIV.map((_,k)=>k).slice(1).find(n=>!f.includes(n))||1);
   const m=el('','',[0,0],UI);m.id='menu';m.style.left=m.style.top='';m.innerHTML='<h1>'+IC.ancora+' Battaglia navale '+IC.bandiera+'</h1><div class="lv"></div>';
@@ -1659,6 +1661,59 @@ function ciclo(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;ora+=dt*1000;
   for(const m of mixers)m.update(dt*SPEED);for(const f of ogni)f(dt*SPEED);if(stato=='piazza')aggiornaGiri();
   R.render(S,cam);requestAnimationFrame(ciclo)}
 
+// ======== TUTORIAL DEL GIOCO (Valerio 11/12/2026: «dopo la presentazione del pirata devi fare un piccolo tutorial per fargli capire cosa deve fare») ========
+// Una sola volta (?tutgioco=1 lo forza; le prove automatiche lo saltano). Il Capitano Salmastro parla (voce registrata + fumetto) e la manina mostra:
+// 1) piazzamento: trascina una nave sul mare e poi premi il bottone giallo ▶; 2) mira: tocca un numero arancione (X), un numero verde (Y), poi il bottone del cannone.
+// Facoltativo, come la presentazione: «Se vuoi giocare subito, premi qui.» con la freccia. La manina mostra soltanto: il bambino poi fa da solo.
+const FRASI_TUT={nave:'Prima metti le tue tre navi sul mare!',trascina:'Trascinale con il dito!',via:'Quando le hai messe tutte, premi la freccia!',mare:'Ecco il mare dei nemici: le loro navi sono nascoste!',x:'Tocca un numero arancione: è la X!',y:'Poi tocca un numero verde: è la Y!',fuoco:'Adesso premi il bottone: fuoco!',via2:'Fa boom! Ora tocca a te: scegli un numero arancione!'};
+const tutDaVedere=()=>{if(liv!==1||window.tutSaltato)return false;if(Q.get('tutgioco'))return true;if(navigator.webdriver)return false;try{return !localStorage.getItem('bn-tut-gioco')}catch(e){return true}};
+const tutCentro=e=>{const r=e.getBoundingClientRect(),u=UI.getBoundingClientRect();return[(r.left+r.width/2-u.left)/u.width*1280,(r.top+r.height/2-u.top)/u.height*800]};
+async function tutorialGioco(fase){
+  const T=document.createElement('div');T.id='tutg';T.style.cssText='position:absolute;left:0;top:0;width:1280px;height:800px;z-index:58;pointer-events:auto';UI.appendChild(T);
+  let salta=false,bub=null,saltaOk;const saltaP=new Promise(r=>saltaOk=r),corsa=p=>Promise.race([p,saltaP]);
+  const pausa=ms=>corsa(new Promise(r=>setTimeout(r,ms/(navigator.webdriver?SPEED:1))));
+  const mano=document.createElement('div');mano.innerHTML=MANO;mano.style.cssText='position:absolute;z-index:62;pointer-events:none;display:none';T.appendChild(mano);
+  const pos=(x,y)=>{mano.style.left=(x-30)+'px';mano.style.top=(y-6)+'px'};let mx=640,my=790;pos(mx,my);
+  const vai=async(x,y,ms=900)=>{if(salta)return;mano.style.display='block';const x0=mx,y0=my;await corsa(anim(ms,k=>{const e=eIO(k);pos(x0+(x-x0)*e,y0+(y-y0)*e)}));mx=x;my=y};
+  const tocca=async()=>{if(salta)return;SND.clic();await corsa(anim(260,k=>{mano.style.transform='scale('+(1-Math.sin(k*Math.PI)*.18)+')'}));mano.style.transform=''};
+  const anelli=[];const anello=(x,y,r)=>{const a=document.createElement('div');a.style.cssText=`position:absolute;z-index:55;pointer-events:none;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;border:8px solid #CC1BA8;box-sizing:border-box;animation:tutpulsa .8s infinite`;T.appendChild(a);anelli.push(a);return a};
+  const togliAnelli=()=>anelli.splice(0).forEach(a=>a.remove());
+  const dici=async t=>{if(salta)return;ultimoGesto=Date.now();bub?.remove();bub=el('intro-bub'+(t.length>48?' lunga':''),t,[0,0],T);bub.style.left=bub.style.top='';bub.style.cssText+=fase=='piazza'?';left:640px;bottom:auto;top:76px;max-width:820px;font-size:30px;padding:6px 22px':';left:1065px;max-width:380px;font-size:25px;bottom:176px';(window.tutLog=window.tutLog||[]).push(t);
+    const f=trovaVoce('turno-salmastro',t),s=(DURATE[f]||2.2)*1000;await corsa(Promise.all([parla(t,{id:'turno-salmastro',nome:'Capitano Salmastro'}),pausa(s)]));await pausa(200)};
+  const skip=document.createElement('div');skip.id='intro-salta';skip.style.cssText=(fase=='piazza'?'left:18px;right:auto;':'')+'z-index:66';
+  skip.innerHTML="<svg width='70' height='40' viewBox='0 0 70 40'><path d='M8 6L32 20L8 34ZM36 6L60 20L36 34Z' fill='#1b1b1b' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg><div>"+SALTA_T[0].t+"</div>";
+  skip.onpointerdown=ev=>{ev.stopPropagation();audio();SND.clic();salta=true;window.tutSaltato=true;saltaOk()};T.appendChild(skip);
+  const fr=document.createElement('div');fr.id='intro-freccia';fr.style.cssText=(fase=='piazza'?'left:116px;right:auto;bottom:150px;':'right:288px;bottom:72px;transform:rotate(-90deg);')+'z-index:66';fr.innerHTML="<svg width='60' height='70' viewBox='0 0 60 70'><path d='M20 5H40V36H55L30 65L5 36H20Z' fill='#FD42D2' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg>";T.appendChild(fr);
+  try{
+    if(fase=='piazza'){
+      const dove=[[1,1],[1,3],[1,5]],ini=mie.map(m=>m.g.position.clone());
+      await dici(FRASI_TUT.nave);
+      const vola=(n,a,b,ms)=>{const q=new THREE.QuadraticBezierCurve3(a.clone(),v3((a.x+b.x)/2,2,(a.z+b.z)/2),b.clone());return corsa(anim(ms,t=>{n.g.position.copy(q.getPoint(t));const [x,y]=scr(n.g.position);pos(x,y);mx=x;my=y}))};
+      for(let k=0;k<3&&!salta;k++){const n=mie[k],p0=ini[k],pf=centro(BM,{...n,i:dove[k][0],j:dove[k][1],oriz:true});pf.y=-.2;
+        const [x0,y0]=scr(p0),[x1,y1]=scr(pf);if(k==0)anello(x0,y0,70);await vai(x0,y0,k?500:700);await tocca();togliAnelli();
+        const fl=k==0?frecciaTratteggiata([x0,y0],[x1,y1]):null;
+        await Promise.all([k==0?dici(FRASI_TUT.trascina):pausa(0),vola(n,p0,pf,k?900:1500)]);await pausa(k?200:500);fl?.remove()}
+      await pausa(400);
+      if(!salta){const v=$('via'),[vx,vy]=tutCentro(v);anello(vx,vy,100);v.classList.remove('spento');v.classList.add('acceso');await Promise.all([dici(FRASI_TUT.via),vai(vx,vy,1100)]);await tocca();await pausa(500);v.classList.remove('acceso');v.classList.add('spento')}
+      if(!salta)for(let k=0;k<3;k++)mie[k].g.position.copy(ini[k]);
+    }else{
+      await dici(FRASI_TUT.mare);
+      const lab=(a,v)=>etichette.find(e=>e.dataset.ax==a&&+e.dataset.v==v);
+      if(!salta){const e=lab('x',3),[x,y]=tutCentro(e);anello(x,y,48);await Promise.all([dici(FRASI_TUT.x),vai(x,y,1000)]);await tocca();if(!salta){scegli('x',3)}await pausa(500);togliAnelli()}
+      if(!salta){const e=lab('y',2),[x,y]=tutCentro(e);anello(x,y,48);await Promise.all([dici(FRASI_TUT.y),vai(x,y,1000)]);await tocca();if(!salta){scegli('y',2)}await pausa(500);togliAnelli()}
+      if(!salta){const [x,y]=tutCentro(FU);{const r=anello(x,y,10);r.style.cssText+=`;left:${x-172}px;top:${y-72}px;width:344px;height:144px;border-radius:40px`};await Promise.all([dici(FRASI_TUT.fuoco),vai(x,y,1000)]);await tocca();togliAnelli();if(!salta){const Tp=BP.pos(3,2);SND.boom();esplosione(Tp.x,.8,Tp.z,1.6,S);scuoti(300,.3)}await pausa(400)}
+      if(!salta){await dici(FRASI_TUT.via2)}
+      try{localStorage.setItem('bn-tut-gioco','1')}catch(e){}
+    }
+  }catch(e){console.error(e);window.errore=String(e.stack||e)}
+  if(salta){codaVoci.splice(0).forEach(x=>x.ok());if(audioVoce){audioVoce.onended=null;audioVoce.pause();audioVoce=null};try{localStorage.setItem('bn-tut-gioco','1')}catch(e){}}
+  bub?.remove();T.remove();FX.innerHTML='';
+  if(fase!='piazza'){sel={x:null,y:null};nascondiSel(BP);aggiornaPannello();luceT=ora-16000/SPEED} /* finito il tutorial, tutti i numeri arancioni brillano subito: si sa cosa toccare */
+  if(fase!='piazza'&&!salta){ // finito il tutorial il fumetto resta finché il bambino non tocca: si vede cosa fare adesso
+    const resta=el('intro-bub','Scegli un numero arancione!',[0,0],UI);resta.style.cssText+=';left:1065px;max-width:380px;font-size:25px;bottom:176px;top:auto';resta.id='tut-resta';parla('Scegli un numero arancione!',{id:'turno-salmastro',nome:'Capitano Salmastro'});
+    addEventListener('pointerdown',()=>resta.remove(),{capture:true,once:true})}
+  window.tutFatto=(window.tutFatto||[]).concat(fase+(salta?':saltato':''))}
+
 // ======== SCENE NELLA STIVA (Valerio 11/12/2026) ========
 // parte 1: il Capitano Salmastro beve rum disperato, si gira verso il bambino e lo arruola; poi comincia il gioco (una volta per sessione, ?intro=1 la forza).
 // parte 2: dopo il livello 1 si complimenta e presenta la sfida più difficile (livello 2).
@@ -1669,7 +1724,7 @@ const FRASI_INTRO=[
 const FRASI_SECONDA=[
  {t:'Perfetto! Hai fatto un ottimo lavoro!'},{t:'È proprio quello di cui avevo bisogno!'},{t:'Un genio che sa combattere…'},{t:'…sugli assi cartesiani dei 7 mari!'},
  {t:'Ora però la sfida si fa più complicata!'},{t:'Mi raccomando, devi padroneggiare gli assi cartesiani come un vero Einstein!'}], SALTA_T=[{t:'Se vuoi giocare subito, premi qui.'}];
-const introDaVedere=()=>{if(Q.get('intro'))return true;if(navigator.webdriver)return false;try{return !sessionStorage.getItem('bn-intro')}catch(e){return true}};
+const introDaVedere=()=>{if(Q.get('intro'))return true;if(navigator.webdriver)return false;try{return !localStorage.getItem('bn-intro')}catch(e){return true}};
 document.head.insertAdjacentHTML('beforeend','<style>#intro-via{position:absolute;left:640px;top:665px;width:150px;height:150px;margin:-75px;border-radius:50%;background:#FFC300;border:8px solid #1b1b1b;box-shadow:0 9px 0 #1b1b1b;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:45;animation:luce 1.6s ease-in-out infinite}#intro-via.forte{animation:forte .8s ease-in-out infinite}#intro-salta{position:absolute;right:18px;bottom:20px;width:256px;border-radius:24px;background:#FFF6E0;border:5px solid #1b1b1b;box-shadow:0 6px 0 #1b1b1b;padding:10px 12px;font:900 24px/1.15 "Segoe UI";color:#1b1b1b;text-align:center;cursor:pointer;z-index:45}#intro-freccia{position:absolute;right:116px;bottom:150px;z-index:45;pointer-events:none;animation:salta .7s ease-in-out infinite}.intro-bub{position:absolute;left:640px;bottom:30px;transform:translateX(-50%);width:max-content;max-width:700px;background:#fff;color:#1b1b1b;border:5px solid #1b1b1b;border-radius:24px;padding:12px 26px;font:900 34px/1.2 "Segoe UI";text-align:center;box-shadow:0 6px 0 #1b1b1b;z-index:44;pointer-events:none}.intro-bub.lunga{left:595px;font-size:24px;max-width:710px;bottom:10px;padding:6px 22px}</style>');
 function introStiva(parte=1){return new Promise(finito=>{
   const IX=-600,g=grp(IX,0,0), qui=(x,y,z)=>v3(IX+x,y,z), vecchiUp=cam.up.clone(), cielo=S.background, mareVis=mareMesh?mareMesh.visible:true, oraI=ora;let chiuso=false,parlando=false,T=0,scossa=0;
@@ -1735,7 +1790,7 @@ function introStiva(parte=1){return new Promise(finito=>{
   const cannonata=()=>{nemica.visible=true;fuocoN.visible=true;SND.boom();scossa=1;anim(600,t=>{fuocoN.scale.setScalar(.45+Math.sin(Math.min(1,t*1.4)*Math.PI/2)*.75)}).then(()=>{fuocoN.visible=false})};
   lente(30);metti(parte==1?{pos:qui(3.2,4,13.5),look:qui(.4,2,0)}:{pos:qui(1.6,3.3,11.5),look:qui(0,2,0)});
   let bubE=null,salta=null,fr=null,via=null,tFor=0;
-  function chiudi(){if(chiuso)return;chiuso=true;clearTimeout(tFor);if(parte==1)try{sessionStorage.setItem('bn-intro','1')}catch(e){}
+  function chiudi(){if(chiuso)return;chiuso=true;clearTimeout(tFor);if(parte==1)try{localStorage.setItem('bn-intro','1')}catch(e){}
     codaVoci.splice(0).forEach(x=>x.ok());if(audioVoce){audioVoce.onended=null;audioVoce.pause();audioVoce=null}
     salta?.remove();fr?.remove();via?.remove();bubE?.remove();const k=ogni.indexOf(passo);if(k>=0)ogni.splice(k,1);togli(g);for(let i=tws.length-1;i>=0;i--)if(tws[i].t0>=oraI)tws.splice(i,1);
     S.background=cielo;hemi.color.copy(luceP.h);hemi.groundColor.copy(luceP.g);hemi.intensity=luceP.a;sole.color.copy(luceP.s);sole.intensity=luceP.i;sole.position.copy(luceP.p);sole.target.position.copy(luceP.t);cam.up.copy(vecchiUp);if(mareMesh)mareMesh.visible=mareVis;lente(22);finito()}
