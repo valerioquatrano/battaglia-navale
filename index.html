@@ -1373,6 +1373,7 @@ for(const n in X)for(const [c,e,t] of X[n]){const a=((FRASI_LV[n][c]=FRASI_LV[n]
   FRASI_LV[n].alieno.beffa.push('Per la stella di Orione, mi hai mancato per un pelo!');FRASI_LV[n].alieno.preso.push('Se avessi saputo che i terrestri erano così aggressivi, me ne sarei rimasto su Marte!')}}
 function frasiLivello(n){for(const c in FRASI_BASE)for(const e in FRASI_BASE[c]){const x=FRASI_LV[n]&&FRASI_LV[n][c]&&FRASI_LV[n][c][e];(FRASI[c]=FRASI[c]||{})[e]=x||FRASI_BASE[c][e]}}
 window.frasiLivello=frasiLivello;window.FRASI_LV=FRASI_LV;
+for(const c of Object.values(SCR).flat())Object.assign(FRASI[c]=FRASI[c]||{},{premio1:['Ahi! Hai un colpo in più!'],premio2:['Glub! Due colpi in più!']});
 FR.colpito=['Boom, preso!'];FR.affondato=['Glub glub, sparita!','Nave a picco!'];FR.mancato=['Splash, per poco!']
 // nessuna scritta ne copre un'altra (Valerio 8/12/2026): precedenza 1) la frase del cannone al centro, 2) le scritte grandi (CRACK!, BOOM!…), 3) il resto; la meno importante si nasconde finché si toccano
 const PRIORITA_SCRITTA=e=>e===gridaEl?3:e.classList.contains('pow')?2:1;
@@ -1485,13 +1486,14 @@ async function fuoco(){if(stato!='mira')return;const x=sel.x,y=sel.y,k=x+','+y;i
   // il colpo parte dalla tua nave più grande ancora a galla
   const da=mie.find(n=>!n.giu)||mie[0];const p0=centro(BM,da);p0.y=1.5;const b=palla(p0.x,p0.y,p0.z,2.4,S);SND.fiuu(); // niente voce al lancio: la palla parte subito
   await arco(b,p0,v3(T.x,.3,T.z),9,850);togli(b);
-  if(nave){nave.colpi++;SND.boom();reazione=[pick(SCR[mondoScena]||SCR.baia),nave.colpi>=nave.len?'affonda':'preso'];if(nave.colpi>=nave.len){setTimeout(()=>suonoFile('affondata',.8,'affondata'),450);if(Math.random()<.4)setTimeout(()=>SND.coro(),1200)};esplosione(T.x,.8,T.z,1.6,S);segnoFuoco(BP,x,y)}else{reazione=[pick(SCR[mondoScena]||SCR.baia),'beffa'];const mm=mondoDi(x,y);inMondo(mm,()=>{SND.splash();spruzzo(T.x,T.z,2.3,0,S)});setTimeout(()=>inMondo(mm,()=>{SND.splash();spruzzo(T.x+.4,T.z-.3,1.5,0,S)}),260/SPEED);scuoti(320,.3);segnoMancato(BP,x,y)}
+  if(nave){nave.colpi++;SND.boom();const premia=LV.spara&&!pirati.every(n=>n===nave?n.colpi>=n.len:n.giu),giu=nave.colpi>=nave.len;reazione=[pick(SCR[mondoScena]||SCR.baia),premia?(giu?'premio2':'premio1'):(giu?'affonda':'preso')];if(nave.colpi>=nave.len){setTimeout(()=>suonoFile('affondata',.8,'affondata'),450);if(Math.random()<.4)setTimeout(()=>SND.coro(),1200)};esplosione(T.x,.8,T.z,1.6,S);segnoFuoco(BP,x,y)}else{reazione=[pick(SCR[mondoScena]||SCR.baia),'beffa'];const mm=mondoDi(x,y);inMondo(mm,()=>{SND.splash();spruzzo(T.x,T.z,2.3,0,S)});setTimeout(()=>inMondo(mm,()=>{SND.splash();spruzzo(T.x+.4,T.z-.3,1.5,0,S)}),260/SPEED);scuoti(320,.3);segnoMancato(BP,x,y)}
   mondoScena='baia';hud();await volo({pos:v3(T.x+4,9,T.z+9),look:T},650,eIn);await attendi(200);const fine=await lampo();griglieVisibili(false);
   let sc;if(nave){const aff=nave.colpi>=nave.len;const gr=(nave.len==3?'G':'P')+(aff?'A':'C');sc=scegliScena(gr,nave.mondo);if(aff)nave.giu=true}else sc=scegliScena('M',mondoDi(x,y));
   const pr=scena(sc,nave?.tipo,nave?(EQUIP_MONDO[nave.mondo]||EQUIP)[nave.tipo]:[]);fine();await pr;
   if(nave?.giu)relitto(nave);hud();
   if(pirati.every(n=>n.giu))return vittoria();
-  if(gratis>0)gratis--;if(nave?.giu)gratis=2; // barca affondata: 2 colpi in più (Valerio 10/12/2026: «non voglio che si annoi»)
+  if(gratis>0)gratis--;if(nave)gratis=Math.min(4,gratis+(nave.giu?2:1)); // ogni colpo a segno = 1 colpo in più, nave affondata = 2 in più (Valerio 12/12/2026), al massimo 4 palle in vista
+  if(nave&&LV.spara)mostraGratis(); // le palle in più si vedono; il premio l'ha già detto il colpito
   const tocca=LV.spara&&!gratis&&(!LV.ogni||tiri%LV.ogni==0);salvaPartita(tocca?'pirati':'mira');
   if(tocca){await turnoPirati();if(mie.every(n=>n.giu))return sconfitta();salvaPartita('mira')}
   const f2=await lampo();metti(quadroLargo());f2();await versoMira()}
@@ -1544,7 +1546,7 @@ function leggiPartita(){if(Q.get('livello'))return null;let raw=null;try{raw=loc
     if(sp(s.cP,P)||(L.spara&&sp(s.cM,M))||(!L.spara&&s.cM.length))throw 0; // partita già finita: non si riprende
     return s}catch(e){cancellaPartita();return null}}
 async function riprendi(s){
-  colpiP=new Set(s.cP);colpiM=new Set(s.cM);tiri=s.tiri;gratis=Number.isInteger(s.g)&&s.g>0&&s.g<=2?s.g:0;
+  colpiP=new Set(s.cP);colpiM=new Set(s.cM);tiri=s.tiri;gratis=Number.isInteger(s.g)&&s.g>0&&s.g<=4?s.g:0;
   const dentro=(n,set)=>celle(n).filter(c=>set.has((c.i+LV.x[0])+','+(c.j+LV.y[0]))).length;
   s.pir.forEach((d,k)=>{const n=pirati[k];n.i=d.i;n.j=d.j;n.oriz=d.o;n.colpi=dentro(n,colpiP);n.giu=n.colpi>=n.len});
   mie.forEach((n,k)=>{const d=s.mie[k];n.i=d.i;n.j=d.j;n.oriz=d.o;n.colpi=dentro(n,colpiM);n.giu=n.colpi>=n.len;
