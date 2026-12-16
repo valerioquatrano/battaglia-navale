@@ -1551,7 +1551,7 @@ async function turnoPirati(){await vociFinite();window.cannone=window.nCannone=(
 async function festaTuoTurno(){coriandoli();SND.applauso();await attendi(1100);FX.querySelectorAll('.coriandolo').forEach(e=>e.remove())}
 
 // ---------- fine livello ----------
-function salvaFatto(n){try{const f=JSON.parse(localStorage.getItem('bn-fatti')||'[]');if(!f.includes(n))f.push(n);localStorage.setItem('bn-fatti',JSON.stringify(f))}catch(e){}}
+function salvaFatto(n){try{const f=JSON.parse(localStorage.getItem('bn-fatti')||'[]');if(!f.includes(n))f.push(n);localStorage.setItem('bn-fatti',JSON.stringify(f));if(n===4)localStorage.setItem('bn-finita','1')}catch(e){}}
 function fatti(){try{return JSON.parse(localStorage.getItem('bn-fatti')||'[]')}catch(e){return[]}}
 
 // ---------- continua dove ero (Valerio 8/12/2026: «Sì, aggiungi il continua dove ero») ----------
