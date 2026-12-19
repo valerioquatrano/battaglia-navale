@@ -687,7 +687,11 @@
 "Ora tocca a te: scegli un numero arancione!": "e-d9ff0939a1.mp3",
 "Colpita! Hai un colpo in più!": "e-2381d09f07.mp3",
 "Nave affondata! Hai due colpi in più!": "e-b916300d18.mp3",
-"Hai affondato tutte le navi, ammiraglio!": "e-95ed147335.mp3"
+"Hai affondato tutte le navi, ammiraglio!": "e-95ed147335.mp3",
+"Ogni turno hai tre colpi!": "e-38276bab76.mp3",
+"Colpisci una nave? Un colpo in più!": "e-649026018f.mp3",
+"Finiti i colpi, tocca ai pirati!": "e-2fc85967e4.mp3",
+"Affonda tutte le loro navi: vinci!": "e-363fe7af70.mp3"
 },
 "turno-einstein": {
 "Bravissimo, marinaio! Il badge è tuo!": "e-53e4f4bf3a.mp3"

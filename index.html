@@ -339,10 +339,10 @@ const MONDI={baia:{chi:'pirati',col:0xFFE27A,ico:null},ghiaccio:{chi:'marines',c
 const mondoDi=(x,y)=>x<0?(y<0?'notte':'ghiaccio'):(y<0?'vulcano':'baia');
 // ogni livello aggiunge un mondo: navi [tipo, mondo]
 const LIV=[null,
- {x:[0,5],y:[0,5],pir:[['G','baia'],['P','baia'],['P2','baia']],spara:true,zero:true,sc:'baia'},
- {colpi:2,x:[-4,4],y:[0,5],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P','ghiaccio'],['P2','ghiaccio']],mie:['G','P','P2','P'],ogni:2,spara:true,sc:'baia'},
+ {colpi:3,x:[0,5],y:[0,5],pir:[['G','baia'],['P','baia'],['P2','baia']],spara:true,zero:true,sc:'baia'},
+ {colpi:3,x:[-4,4],y:[0,5],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P','ghiaccio'],['P2','ghiaccio']],mie:['G','P','P2','P'],ogni:2,spara:true,sc:'baia'},
  {colpi:3,x:[0,5],y:[-4,4],pir:[['G','baia'],['P','baia'],['G','vulcano'],['P','vulcano'],['P2','vulcano']],mie:['G','P','P2','P'],ogni:2,spara:true,sc:'baia'},
- {colpi:4,x:[-4,4],y:[-4,4],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P2','ghiaccio'],['G','vulcano'],['P','vulcano'],['G','notte'],['P2','notte']],mie:['G','G','P','P','P2','P2'],ogni:2,spara:true,sc:'baia'},
+ {colpi:3,x:[-4,4],y:[-4,4],pir:[['G','baia'],['P','baia'],['G','ghiaccio'],['P2','ghiaccio'],['G','vulcano'],['P','vulcano'],['G','notte'],['P2','notte']],mie:['G','G','P','P','P2','P2'],ogni:2,spara:true,sc:'baia'},
 ];
 const COLLIV=['','#3BA3E8','#E0794A','#33508f','#6f8ea8'];
 
@@ -1210,7 +1210,8 @@ function pirataTurnoSvg(d){const L='stroke="#1d1d1d" stroke-width="7" stroke-lin
   cappuccio:`<path fill="${d.cap}" d="M62 190Q40 40 150 34t88 156q-16-20-22-64-14-50-66-52t-66 52q-6 44-22 64z"/>`,
   cuoco:`<path fill="#fff" d="M102 92V62q-34-4-28-32t42-18q10-20 34-20t34 20q36-10 42 18t-28 32v30q-48-14-96 0z"/>`,
   fiore:`<path fill="${d.cap}" d="M40 96q42 4 50-34 18-48 60-48t60 48q8 38 50 34-30 30-110 4-80 26-110-4z"/><g fill="#FF80AB"><circle cx="196" cy="50" r="12"/><circle cx="214" cy="64" r="12"/><circle cx="190" cy="72" r="12"/><circle cx="206" cy="82" r="12"/></g><circle cx="203" cy="67" r="9" fill="#FFC300"/>`,
-  calvo:`<path fill="none" stroke="#fff" stroke-width="9" d="M114 92q14-12 30-14"/>`};
+  calvo:`<path fill="none" stroke="#fff" stroke-width="9" d="M114 92q14-12 30-14"/>`,
+  einstein:`<g fill="#F4F4F4"><circle cx="78" cy="112" r="26"/><circle cx="62" cy="146" r="24"/><circle cx="72" cy="180" r="21"/><circle cx="222" cy="112" r="26"/><circle cx="238" cy="146" r="24"/><circle cx="228" cy="180" r="21"/></g><path fill="#263238" d="M50 96q38 2 46-30 14-44 54-44t54 44q8 32 46 30-28 28-100 6-72 22-100-6z"/><circle cx="150" cy="52" r="15" fill="#fff" stroke="none"/><path fill="none" stroke="#fff" d="M132 66l36 16M168 66l-36 16"/><path fill="none" stroke="#fff" stroke-width="9" d="M102 118q20-12 40-2M158 116q20-10 40 2"/>`};
  const BARBA={grande:`<path fill="${d.pelo}" d="M80 160q-18 70 26 80 4 30 44 30t44-30q44-10 26-80-26 22-70 20t-70-20z"/>`,
   lunga:`<path fill="${d.pelo}" d="M82 162q-6 90 68 150 74-60 68-150-30 26-68 22t-68-22z"/>`,
   corta:`<path fill="${d.pelo}" d="M82 160q8 60 68 62t68-62q-30 28-68 24t-68-24z"/>`,
@@ -1229,6 +1230,7 @@ function pirataTurnoSvg(d){const L='stroke="#1d1d1d" stroke-width="7" stroke-lin
  <path fill="${d.pant}" d="M96 292h108l12 50q-30 12-52 0l-14-22-14 22q-22 12-52 0z"/>
  <path fill="${d.maglia}" d="${d.grosso?'M70 214q80-34 160 0l8 84H62z':'M106 208q44-18 88 0l14 90H92z'}"/>
  ${d.righe?`<path fill="none" stroke="${d.righe}" stroke-width="13" d="M103 236h94M99 264h102"/>`:'<path fill="none" d="M150 214v66"/>'}
+ ${d.einstein?'<path fill="#fff" stroke-width="5" d="M122 204l28 36-34 8zM178 204l-28 36 34 8z"/><path fill="#E53935" stroke-width="5" d="M138 212h24l-6 16 12 44-18 18-18-18 12-44z"/>':''}
  <path fill="#FFC300" d="M92 282h116v22H92z"/><rect x="136" y="280" width="28" height="26" rx="5" fill="#fff"/>
  <path fill="${d.maglia}" d="M108 214q-34 12-46 58l26 12q10-32 32-44z"/><circle cx="73" cy="285" r="17" fill="${d.pelle}"/>
  <g><animateTransform attributeName="transform" type="rotate" values="-8 190 224;18 190 224;-8 190 224" dur="${d.vel||0.9}s" repeatCount="indefinite"/>
@@ -1274,7 +1276,7 @@ function chiediCasa(){if($('homeconf'))return;const c=document.createElement('di
   const chiudi=()=>{audio();SND.clic();c.remove()};
   c.onpointerdown=e=>{if(e.target===c)chiudi()};
   c.querySelector('.hc-r').onpointerdown=chiudi;
-  c.querySelector('.hc-e').onpointerdown=()=>{audio();SND.clic();location.reload()};
+  c.querySelector('.hc-e').onpointerdown=()=>{audio();SND.clic();location.href='/giochi-junior/'}; // alla griglia dei giochi (Valerio 19/12/2026)
   UI.appendChild(c);const t0=ora;ogni.push(()=>{if(c.isConnected&&(ora-t0)*SPEED>15000)c.querySelector('.hc-r').classList.add('forte')});
   parla(frase('casa'));window.casaLog=(window.casaLog||0)+1}
 window.chiediCasa=chiediCasa;
@@ -1585,10 +1587,53 @@ async function riprendi(s){
   if(s.turno=='pirati'){await turnoPirati();if(mie.every(n=>n.giu))return sconfitta();salvaPartita('mira')}
   await versoMira(true)}
 
-async function vittoria(){stato='anim';cancellaPartita();salvaFatto(liv);const f=await lampo();const pr=scena('VITTORIA');f();await pr;metti(quadroLargo());stato='vinto';G.vinto=liv;
+async function vittoria(){stato='anim';cancellaPartita();const gia=fatti().length;salvaFatto(liv);const tanti=LIV.length-1,ultimo=fatti().length>=tanti&&(gia<tanti||liv==tanti);if(ultimo)premioAttesa=true; // finiti tutti i livelli (in qualunque ordine): festa finale
+const f=await lampo();const pr=scena('VITTORIA');f();await pr;metti(quadroLargo());stato='vinto';G.vinto=liv;
+  if(ultimo)return festaFinale();
   if(liv<LIV.length-1){FX.innerHTML='';el('stellona','★',[640,330],FX);coriandoli();SND.fanfara();anim(500,k=>{const st=FX.querySelector('.stellona');if(st)st.style.transform=`translate(-50%,-50%) scale(${eBack(k)})`});const b=el('btn giallo acceso','▶',[1090,670],UI,'width:150px;height:110px;font-size:64px');b.id='avanti';luceT=ora;b.onpointerdown=()=>{audio();b.remove();dopoLivello(liv)};ogni.push(()=>{if(b.isConnected&&(ora-luceT)*SPEED>20000)b.classList.add('forte')})}
   else menu()}
 async function sconfitta(){stato='anim';cancellaPartita();const f=await lampo();const pr=scena('SCONFITTA');f();await pr;metti(quadroLargo());stato='perso';const b=el('btn giallo acceso','↻',[1090,670],UI,'width:150px;height:110px;font-size:64px');b.id='avanti';b.onpointerdown=()=>{audio();b.remove();iniziaLivello(liv)}}
+
+// ======== FESTA FINALE E PREMIAZIONE (Valerio 12/12/2026: «tutti quanti devono avere un'animazione quando si finisce un gioco… Sta Einstein che gli dà il badge») ========
+// Dopo l'ultimo livello: la ciurma fa festa, poi Einstein pirata consegna il badge al capitano. Il badge lo manda menu/ej.js con window.PREMIAZIONE(badge, indirizzo).
+const EINSTEIN={tipo:'einstein',einstein:1,pelle:'#FFD2A6',pelo:'#F4F4F4',barba:'baffi',maglia:'#fff',pant:'#546E7A',ogg:'nessuno',vel:.7};
+let premio=null,premioAttesa=false,premioArrivato=null,consegnando=false;
+window.PREMIAZIONE=(b,base)=>{premio={b,base};if(premioArrivato)premioArrivato();else if(!premioAttesa)consegnaBadge();return true};
+document.head.insertAdjacentHTML('beforeend','<style>#premio{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:35;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3da3e8,#0d2b45)}#premio .pp{position:absolute;bottom:6px;transition:left .9s cubic-bezier(.2,1.2,.4,1)}#premio .pp svg{width:100%;height:100%;overflow:visible;animation:prSalto .8s ease-in-out infinite;animation-delay:inherit;transform-origin:50% 100%}@keyframes prSalto{0%,100%{transform:scale(1.14,.86)}18%{transform:scale(.9,1.12)}50%{transform:translateY(-96px) rotate(7deg)}82%{transform:scale(.92,1.1) rotate(-4deg)}}#premio .pp:nth-of-type(even) svg{animation-direction:reverse;animation-duration:.66s}#premio .pp .om{position:absolute;left:24%;bottom:-6px;width:52%;height:24px;border-radius:50%;background:rgba(0,0,0,.35);animation:prOmbra .8s ease-in-out infinite;animation-delay:inherit}@keyframes prOmbra{50%{transform:scale(.55);opacity:.5}}#premio .pp:nth-of-type(even) .om{animation-duration:.66s}#premio .pp .p1,#premio .pp .p2{transform-origin:150px 330px;animation:prPiede .8s ease-in-out infinite;animation-delay:inherit}#premio .pp .p2{animation-name:prPiede2}@keyframes prPiede{50%{transform:rotate(24deg)}}@keyframes prPiede2{50%{transform:rotate(-24deg)}}#premio .pp.fermo svg,#premio .pp.fermo .om,#premio .pp.fermo .p1,#premio .pp.fermo .p2{animation:none}#premio .pp svg.braccia{position:absolute;left:0;top:0;z-index:2;animation:none}#premio .pp .ba{z-index:1}#premio .ba.grande{animation:prApre .6s cubic-bezier(.2,1.5,.4,1) both;z-index:4}@keyframes prApre{from{transform:scale(.1)}}#premio .pp.tiene{animation:prTiene 1s ease-in-out infinite}@keyframes prTiene{50%{transform:translateY(-12px) rotate(3deg)}}#premio .pp.cammina{animation:prCamm .36s ease-in-out infinite}@keyframes prCamm{0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}#premio .pp.cammina .p1{animation:prPasso .36s linear infinite}#premio .pp.cammina .p2{animation:prPasso .36s linear .18s infinite}@keyframes prPasso{50%{transform:translateY(-30px)}}#premio .co{position:absolute;top:-24px;width:16px;height:12px;border:2px solid #1b1b1b;animation:prCade linear infinite backwards}@keyframes prCade{to{transform:translateY(860px) rotate(720deg)}}#premio .ba{position:absolute;border:8px solid #1b1b1b;border-radius:24px;background:#FFC300;box-shadow:0 8px 0 #1b1b1b;padding:8px;transition:left 1s cubic-bezier(.3,1.2,.5,1),top 1s cubic-bezier(.3,1.2,.5,1),width 1s ease}#premio .ba img{display:block;width:100%;border-radius:12px}#premio .tit{position:absolute;left:0;width:1280px;top:40px;text-align:center;font:900 72px/1 "Arial Black","Segoe UI Black",Arial;color:#FFC300;-webkit-text-stroke:8px #1b1b1b;paint-order:stroke}#premio .nm{position:absolute;left:390px;width:500px;top:524px;text-align:center;font:900 46px/1.15 "Segoe UI";color:#fff;-webkit-text-stroke:7px #1b1b1b;paint-order:stroke}</style>');
+const dormi=ms=>new Promise(r=>setTimeout(r,ms));
+function palcoPremio(){$('premio')?.remove();const o=document.createElement('div');o.id='premio';UI.appendChild(o);const cols=['#FFC300','#E53935','#2FA84F','#3f7fe0','#F08A24'];
+  for(let i=0;i<60;i++){const c=document.createElement('div');c.className='co';c.style.cssText=`left:${(i*263)%1270}px;background:${cols[i%5]};animation-duration:${2+(i%5)*.4}s;animation-delay:${(i%17)*.17}s`;o.appendChild(c)}return o}
+function pirataFesta(o,d,x,w,ritardo){const e=document.createElement('div');e.className='pp';e.innerHTML=pirataTurnoSvg(d);e.style.cssText=`left:${x}px;width:${w}px;height:${w*4/3}px;animation-delay:${ritardo}s`;e.dataset.maglia=d.maglia;e.dataset.pelle=d.pelle;e.insertAdjacentHTML('afterbegin','<i class="om"></i>');duePiedi(e);o.appendChild(e);return e}
+async function diceFesta(o,t,id,nome){await vociFinite();const b=el('intro-bub',t,[0,0],o);b.style.left=b.style.top='';b.style.cssText+=';bottom:auto;top:90px;max-width:900px';const f=trovaVoce(id,t),s=(DURATE[f]||3)*1000;await Promise.all([parla(t,{id,nome}),dormi(s+300)]);b.remove()}
+function duePiedi(e){const f=e.querySelector('path[d^="M112 330h32"]');if(!f)return;const [a,b]=f.getAttribute('d').split('M156'),g=f.cloneNode();f.setAttribute('d',a);f.classList.add('p1');g.setAttribute('d','M156'+b);g.classList.add('p2');f.after(g)}
+// il badge sta nella mano che il personaggio ha già (due braccia a testa): la mano ridisegnata sopra il bordo lo tiene stretto
+function tieneBadge(e,ba,specchio){const x=specchio?227:73;if(specchio)e.querySelector('svg').style.transform='scaleX(-1)';
+  e.appendChild(ba);ba.style.left=(specchio?222:-102)+'px';ba.style.top='229px';e.insertAdjacentHTML('beforeend',`<svg class="braccia" viewBox="0 0 300 400"><circle cx="${x}" cy="285" r="19" fill="${e.dataset.pelle}" stroke="#1d1d1d" stroke-width="7"/></svg>`)}
+function lasciaBadge(e){e.querySelector('.braccia')?.remove();e.querySelector('svg').style.transform=''}
+function frecciaFine(o){return new Promise(ok=>{const b=el('btn giallo acceso',"<svg width='70' height='60' viewBox='0 0 56 44'><path d='M6 22H46M30 6L46 22L30 38' fill='none' stroke='#1b1b1b' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>",[0,0],o,'left:550px;top:664px;width:180px;height:110px');b.id='premio-avanti';const t=setTimeout(()=>b.classList.add('forte'),20000);b.onpointerdown=()=>{clearTimeout(t);audio();SND.clic();ok()}})}
+async function consegnaBadge(o){if(consegnando||!premio)return;consegnando=true;const sopra=!o;if(sopra)o=palcoPremio();else o.querySelectorAll('.pp').forEach(e=>e.remove());
+  const {b,base}=premio,chiave=b[0];
+  const cap=pirataFesta(o,ASPETTO.capitano,910,320,.3),ein=pirataFesta(o,EINSTEIN,-360,320,0);cap.classList.add('fermo');ein.classList.add('fermo','cammina');
+  const ba=document.createElement('div');ba.className='ba';ba.innerHTML='<img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(b[2].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="740" height="480" '))+'">';ba.style.width='200px';tieneBadge(ein,ba,true);
+  await dormi(60);ein.style.left='40px';SND.boing();await dormi(1000);ein.classList.remove('cammina');
+  await diceFesta(o,'Bravissimo, marinaio! Il badge è tuo!','turno-einstein','Einstein');
+  ein.classList.add('cammina');ein.style.left='586px';SND.boing();await dormi(1100);ein.classList.remove('cammina'); // la mano del capitano arriva al badge
+  ba.style.transition='none';tieneBadge(cap,ba);SND.pop();cap.classList.add('tiene');await dormi(300);lasciaBadge(ein);ba.style.transition='';SND.applauso();await dormi(800);
+  ein.classList.add('cammina');ein.style.left='40px';ein.classList.remove('fermo');cap.style.left='990px';SND.fanfara(); // il capitano si sposta di lato col badge in mano: resta in vista
+  const grande=ba.cloneNode(true);grande.classList.add('grande');grande.style.cssText='left:380px;top:140px;width:520px';o.appendChild(grande);
+  await dormi(1100);ein.classList.remove('cammina'); // il nome compare quando il badge è arrivato
+  el('tit','HAI VINTO IL BADGE!',[0,0],o).style.cssText='';el('nm',b[1],[0,0],o).style.cssText='';
+  await dormi(400);await vociFinite();if(!MUS.muto&&!navigator.webdriver){try{const v=new Suono(base+'voci/badge-'+chiave+'.mp3');v.play().catch(()=>{})}catch(e){}}
+  (window.premioLog=window.premioLog||[]).push(chiave);await dormi(4200);await frecciaFine(o);consegnando=false;premio=null;if(sopra)o.remove()}
+async function festaFinale(){stato='anim';modo='';PAN.style.display='none';togliEtichette();FX.innerHTML='';$('hud').innerHTML='';const o=palcoPremio();
+  [[ASPETTO.mozzo,10,240,.1],[ASPETTO.ridolina,230,260,.4],[ASPETTO.gamba,790,260,.2],[ASPETTO.cuoco,1030,240,.55]].forEach(([d,x,w,r])=>pirataFesta(o,d,x,w,r));pirataFesta(o,ASPETTO.capitano,480,320,0);
+  SND.fanfara();setTimeout(()=>SND.boom(),500);setTimeout(()=>SND.applauso(),900);
+  await diceFesta(o,'Hai affondato tutte le navi, ammiraglio!','turno-salmastro','Capitano Salmastro');
+  // ej.js aspetta 4 secondi di silenzio: intanto la ciurma salta senza voci. Se il badge non arriva (già vinto prima) resta solo la festa.
+  if(!premio)await Promise.race([new Promise(r=>premioArrivato=r),dormi(11000)]);premioArrivato=null;
+  if(premio)await consegnaBadge(o);else await frecciaFine(o);
+  premioAttesa=false;o.remove();menu()}
+window.festaFinale=festaFinale;
 
 // ---------- menu dei livelli ----------
 function chiediDaCapo(){const c=document.createElement('div');c.id='conferma';c.innerHTML='<div class="q">Cancello tutti i livelli?</div><div class="bb"><div class="no">NO</div><div class="si">SÌ</div></div>';
@@ -1617,8 +1662,8 @@ function ciclo(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;ora+=dt*1000;
 // Una sola volta (?tutgioco=1 lo forza; le prove automatiche lo saltano). Il Capitano Salmastro parla (voce registrata + fumetto) e la manina mostra:
 // 1) piazzamento: trascina una nave sul mare e poi premi il bottone giallo ▶; 2) mira: tocca un numero arancione (X), un numero verde (Y), poi il bottone del cannone.
 // Facoltativo, come la presentazione: «Se vuoi giocare subito, premi qui.» con la freccia. La manina mostra soltanto: il bambino poi fa da solo.
-const FRASI_TUT={nave:'Prima metti le tue tre navi sul mare!',trascina:'Trascinale con il dito!',via:'Quando le hai messe tutte, premi la freccia!',mare:'Ecco il mare dei nemici: le loro navi sono nascoste!',x:'Tocca un numero arancione: è la X!',y:'Poi tocca un numero verde: è la Y!',fuoco:'Adesso premi il bottone: fuoco!',cart1:'Questi sono i piani cartesiani!',cart2:'Solo un genio di Einstein Coding come te li conosce!',nemico:'Fa boom! Attenzione: anche il nemico può colpire le tue navi!',via2:'Ora tocca a te: scegli un numero arancione!'};
-const tutDaVedere=()=>{if(liv!==1||window.tutSaltato)return false;if(Q.get('tutgioco'))return true;if(navigator.webdriver)return false;try{return !localStorage.getItem('bn-tut-gioco')}catch(e){return true}};
+const FRASI_TUT={nave:'Prima metti le tue tre navi sul mare!',trascina:'Trascinale con il dito!',via:'Quando le hai messe tutte, premi la freccia!',mare:'Ecco il mare dei nemici: le loro navi sono nascoste!',x:'Tocca un numero arancione: è la X!',y:'Poi tocca un numero verde: è la Y!',fuoco:'Adesso premi il bottone: fuoco!',cart1:'Questi sono i piani cartesiani!',cart2:'Solo un genio di Einstein Coding come te li conosce!',nemico:'Fa boom! Attenzione: anche il nemico può colpire le tue navi!',via2:'Ora tocca a te: scegli un numero arancione!',r1:'Ogni turno hai tre colpi!',r2:'Colpisci una nave? Un colpo in più!',r3:'Finiti i colpi, tocca ai pirati!',r4:'Affonda tutte le loro navi: vinci!'};
+const tutDaVedere=()=>{if(liv!==1||window.tutSaltato)return false;if(Q.get('tutgioco'))return true;if(navigator.webdriver)return false;try{return !localStorage.getItem('bn-tut-gioco')||fatti().length===0}catch(e){return true}};
 const tutCentro=e=>{const r=e.getBoundingClientRect(),u=UI.getBoundingClientRect();return[(r.left+r.width/2-u.left)/u.width*1280,(r.top+r.height/2-u.top)/u.height*800]};
 async function tutorialGioco(fase){
   const T=document.createElement('div');T.id='tutg';T.style.cssText='position:absolute;left:0;top:0;width:1280px;height:800px;z-index:58;pointer-events:auto';UI.appendChild(T);
@@ -1630,7 +1675,7 @@ async function tutorialGioco(fase){
   const tocca=async()=>{if(salta)return;SND.clic();await corsa(anim(260,k=>{mano.style.transform='scale('+(1-Math.sin(k*Math.PI)*.18)+')'}));mano.style.transform=''};
   const anelli=[];const anello=(x,y,r)=>{const a=document.createElement('div');a.style.cssText=`position:absolute;z-index:55;pointer-events:none;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;border:8px solid #CC1BA8;box-sizing:border-box;animation:tutpulsa .8s infinite`;T.appendChild(a);anelli.push(a);return a};
   const togliAnelli=()=>anelli.splice(0).forEach(a=>a.remove());
-  const dici=async t=>{if(salta)return;ultimoGesto=Date.now();bub?.remove();bub=el('intro-bub'+(t.length>48?' lunga':''),t,[0,0],T);bub.style.left=bub.style.top='';bub.style.cssText+=fase=='piazza'?';left:640px;bottom:auto;top:76px;max-width:820px;font-size:30px;padding:6px 22px':';left:1065px;max-width:380px;font-size:25px;bottom:176px';(window.tutLog=window.tutLog||[]).push(t);
+  const dici=async(t,sulMare)=>{if(salta)return;ultimoGesto=Date.now();bub?.remove();bub=el('intro-bub'+(t.length>48?' lunga':''),t,[0,0],T);bub.style.left=bub.style.top='';bub.style.cssText+=sulMare?';left:470px;bottom:auto;top:330px;max-width:520px;font-size:34px;padding:8px 24px':fase=='piazza'?';left:640px;bottom:auto;top:76px;max-width:820px;font-size:30px;padding:6px 22px':';left:1065px;max-width:380px;font-size:25px;bottom:176px';(window.tutLog=window.tutLog||[]).push(t);
     const f=trovaVoce('turno-salmastro',t),s=(DURATE[f]||2.2)*1000;await corsa(Promise.all([parla(t,{id:'turno-salmastro',nome:'Capitano Salmastro'}),pausa(s)]));await pausa(200)};
   const skip=document.createElement('div');skip.id='intro-salta';skip.style.cssText=(fase=='piazza'?'left:18px;right:auto;':'')+'z-index:66';
   skip.innerHTML="<svg width='70' height='40' viewBox='0 0 70 40'><path d='M8 6L32 20L8 34ZM36 6L60 20L36 34Z' fill='#1b1b1b' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg><div>"+SALTA_T[0].t+"</div>";
@@ -1650,6 +1695,7 @@ async function tutorialGioco(fase){
       if(!salta)for(let k=0;k<3;k++)mie[k].g.position.copy(ini[k]);
     }else{
       await dici(FRASI_TUT.mare);
+      if(!salta){rimasti=3;mostraGratis(false);const g=$('gratis');if(g)g.style.cssText+=';animation:tutpulsa .8s infinite';await dici(FRASI_TUT.r1,1);await dici(FRASI_TUT.r2,1);await dici(FRASI_TUT.r3,1);await dici(FRASI_TUT.r4,1);if(g)g.style.animation=''}
       const lab=(a,v)=>etichette.find(e=>e.dataset.ax==a&&+e.dataset.v==v);
       if(!salta){const e=lab('x',3),[x,y]=tutCentro(e);anello(x,y,48);await Promise.all([dici(FRASI_TUT.x),vai(x,y,1000)]);await tocca();if(!salta){scegli('x',3)}await pausa(500);togliAnelli()}
       if(!salta){const e=lab('y',2),[x,y]=tutCentro(e);anello(x,y,48);await Promise.all([dici(FRASI_TUT.y),vai(x,y,1000)]);await tocca();if(!salta){scegli('y',2)}await pausa(500);togliAnelli()}
