@@ -217,10 +217,15 @@ class Suono extends EventTarget{
   get volume(){return this._v} set volume(v){this._v=v;if(this._g)this._g.gain.value=v}
   get currentTime(){if(!this._s)return this._da;const t=this._da+(AC.currentTime-this._t)*this.playbackRate;return this.loop?t%this.duration:Math.min(t,this.duration)}
   play(){if(!this.paused)return Promise.resolve();this.paused=false;this.ended=false;const n=++this._n;
-    return Promise.all([carico(this.src),sveglio()]).then(([b])=>{if(n!==this._n)return;this.duration=b.duration;this._avvisa('loadedmetadata');const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=this.loop;s.playbackRate.value=this.playbackRate;g.gain.value=this._v;s.connect(g).connect(AC.destination);
+    return Promise.all([carico(this.src),sveglio()]).then(([b])=>{if(n!==this._n)return;this._b=b;this.duration=b.duration;this._avvisa('loadedmetadata');const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=this.loop;s.playbackRate.value=this.playbackRate;g.gain.value=this._v;s.connect(g).connect(AC.destination);
       s.onended=()=>{if(s!==this._s)return;this._s=null;this._da=0;this.paused=true;this.ended=true;this._avvisa('ended')};this._s=s;this._g=g;this._t=AC.currentTime;s.start(0,this._da%b.duration)
     }).catch(e=>{if(n===this._n){this.paused=true;this.error=e;this._avvisa('error')}throw e})}
   pause(){if(this.paused)return;this._da=this.currentTime;this.paused=true;this._n++;const s=this._s;this._s=null;if(s){try{s.stop()}catch(e){}}this._avvisa('pause')}
+  // quanto forte sta parlando adesso, da 0 a 1 rispetto al punto più forte del file (per la bocca)
+  livello(){if(this.paused||!this._s||!this._b)return 0;const d=this._b.getChannelData(0),sr=this._b.sampleRate,m=Math.round(sr*.02);
+    const rms=i=>{let s=0,c=0;for(let k=Math.max(0,i-m);k<Math.min(d.length,i+m);k+=4){s+=d[k]*d[k];c++}return c?Math.sqrt(s/c):0};
+    if(!this._b.picco){let x=.001;for(let i=m;i<d.length;i+=2*m)x=Math.max(x,rms(i));this._b.picco=x}
+    return rms(Math.floor(this.currentTime*sr))/this._b.picco}
   _avvisa(t){this['on'+t]?.();this.dispatchEvent(new Event(t))}
 }
 window.suonoPronto?.(Suono); // le prove automatiche ascoltano da qui
@@ -1661,7 +1666,7 @@ function ciclo(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;ora+=dt*1000;
 // ======== TUTORIAL DEL GIOCO (Valerio 11/12/2026: «dopo la presentazione del pirata devi fare un piccolo tutorial per fargli capire cosa deve fare») ========
 // Una sola volta (?tutgioco=1 lo forza; le prove automatiche lo saltano). Il Capitano Salmastro parla (voce registrata + fumetto) e la manina mostra:
 // 1) piazzamento: trascina una nave sul mare e poi premi il bottone giallo ▶; 2) mira: tocca un numero arancione (X), un numero verde (Y), poi il bottone del cannone.
-// Facoltativo, come la presentazione: «Se vuoi giocare subito, premi qui.» con la freccia. La manina mostra soltanto: il bambino poi fa da solo.
+// Si vede per intero, come la presentazione (Valerio 25/12/2026). La manina mostra soltanto: il bambino poi fa da solo.
 const FRASI_TUT={nave:'Prima metti le tue tre navi sul mare!',trascina:'Trascinale con il dito!',via:'Quando le hai messe tutte, premi la freccia!',mare:'Ecco il mare dei nemici: le loro navi sono nascoste!',x:'Tocca un numero arancione: è la X!',y:'Poi tocca un numero verde: è la Y!',fuoco:'Adesso premi il bottone: fuoco!',cart1:'Questi sono i piani cartesiani!',cart2:'Solo un genio di Einstein Coding come te li conosce!',nemico:'Fa boom! Attenzione: anche il nemico può colpire le tue navi!',via2:'Ora tocca a te: scegli un numero arancione!',r1:'Ogni turno hai tre colpi!',r2:'Colpisci una nave? Un colpo in più!',r3:'Finiti i colpi, tocca ai pirati!',r4:'Affonda tutte le loro navi: vinci!'};
 const tutDaVedere=()=>{if(liv!==1||window.tutSaltato)return false;if(Q.get('tutgioco'))return true;if(navigator.webdriver)return false;try{return !localStorage.getItem('bn-tut-gioco')||fatti().length===0}catch(e){return true}};
 const tutCentro=e=>{const r=e.getBoundingClientRect(),u=UI.getBoundingClientRect();return[(r.left+r.width/2-u.left)/u.width*1280,(r.top+r.height/2-u.top)/u.height*800]};
@@ -1677,10 +1682,6 @@ async function tutorialGioco(fase){
   const togliAnelli=()=>anelli.splice(0).forEach(a=>a.remove());
   const dici=async(t,sulMare)=>{if(salta)return;ultimoGesto=Date.now();bub?.remove();bub=el('intro-bub'+(t.length>48?' lunga':''),t,[0,0],T);bub.style.left=bub.style.top='';bub.style.cssText+=sulMare?';left:470px;bottom:auto;top:330px;max-width:520px;font-size:34px;padding:8px 24px':fase=='piazza'?';left:640px;bottom:auto;top:76px;max-width:820px;font-size:30px;padding:6px 22px':';left:1065px;max-width:380px;font-size:25px;bottom:176px';(window.tutLog=window.tutLog||[]).push(t);
     const f=trovaVoce('turno-salmastro',t),s=(DURATE[f]||2.2)*1000;await corsa(Promise.all([parla(t,{id:'turno-salmastro',nome:'Capitano Salmastro'}),pausa(s)]));await pausa(200)};
-  const skip=document.createElement('div');skip.id='intro-salta';skip.style.cssText=(fase=='piazza'?'left:18px;right:auto;':'')+'z-index:66';
-  skip.innerHTML="<svg width='70' height='40' viewBox='0 0 70 40'><path d='M8 6L32 20L8 34ZM36 6L60 20L36 34Z' fill='#1b1b1b' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg><div>"+SALTA_T[0].t+"</div>";
-  skip.onpointerdown=ev=>{ev.stopPropagation();audio();SND.clic();salta=true;window.tutSaltato=true;saltaOk()};T.appendChild(skip);
-  const fr=document.createElement('div');fr.id='intro-freccia';fr.style.cssText=(fase=='piazza'?'left:116px;right:auto;bottom:150px;':'right:288px;bottom:72px;transform:rotate(-90deg);')+'z-index:66';fr.innerHTML="<svg width='60' height='70' viewBox='0 0 60 70'><path d='M20 5H40V36H55L30 65L5 36H20Z' fill='#FD42D2' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg>";T.appendChild(fr);
   try{
     if(fase=='piazza'){
       const dove=[[1,1],[1,3],[1,5]],ini=mie.map(m=>m.g.position.clone());
@@ -1716,13 +1717,13 @@ async function tutorialGioco(fase){
 // ======== SCENE NELLA STIVA (Valerio 11/12/2026) ========
 // parte 1: il Capitano Salmastro beve rum disperato, si gira verso il bambino e lo arruola; poi comincia il gioco (una volta per sessione, ?intro=1 la forza).
 // parte 2: dopo il livello 1 si complimenta e presenta la sfida più difficile (livello 2).
-// Si saltano con «Se vuoi giocare subito, premi qui.» (facoltativo, con la freccia).
+// Si vedono per intero: non si saltano (Valerio 25/12/2026).
 const FRASI_INTRO=[
  {t:'Uffa! I miei nemici vincono sempre!'},{t:'Mi servirebbe un piccolo genio…'},{t:'Ah! Ma tu studi da Einstein Coding?'},{t:'Sei proprio quello che mi serve!'},{t:'Ti arruolo tra i miei bucanieri!'},
  {t:'Partiamo alla volta dei 7 mari!'},{t:'Dobbiamo abbattere i nostri nemici!'},{t:'Ho solo vagabondi e gente di malaffare!'},{t:'Mi serve un genio come te!'}];
 const FRASI_SECONDA=[
  {t:'Perfetto! Hai fatto un ottimo lavoro!'},{t:'È proprio quello di cui avevo bisogno!'},{t:'Un genio che sa combattere…'},{t:'…sugli assi cartesiani dei 7 mari!'},
- {t:'Ora però la sfida si fa più complicata!'},{t:'Mi raccomando, devi padroneggiare gli assi cartesiani come un vero Einstein!'}], SALTA_T=[{t:'Se vuoi giocare subito, premi qui.'}];
+ {t:'Ora però la sfida si fa più complicata!'},{t:'Mi raccomando, devi padroneggiare gli assi cartesiani come un vero Einstein!'}];
 const introDaVedere=()=>{if(Q.get('intro'))return true;if(navigator.webdriver)return false;try{return !localStorage.getItem('bn-intro')}catch(e){return true}};
 document.head.insertAdjacentHTML('beforeend','<style>#intro-via{position:absolute;left:640px;top:665px;width:150px;height:150px;margin:-75px;border-radius:50%;background:#FFC300;border:8px solid #1b1b1b;box-shadow:0 9px 0 #1b1b1b;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:45;animation:luce 1.6s ease-in-out infinite}#intro-via.forte{animation:forte .8s ease-in-out infinite}#intro-salta{position:absolute;right:18px;bottom:20px;width:256px;border-radius:24px;background:#FFF6E0;border:5px solid #1b1b1b;box-shadow:0 6px 0 #1b1b1b;padding:10px 12px;font:900 24px/1.15 "Segoe UI";color:#1b1b1b;text-align:center;cursor:pointer;z-index:45}#intro-freccia{position:absolute;right:116px;bottom:150px;z-index:45;pointer-events:none;animation:salta .7s ease-in-out infinite}.intro-bub{position:absolute;left:640px;bottom:30px;transform:translateX(-50%);width:max-content;max-width:700px;background:#fff;color:#1b1b1b;border:5px solid #1b1b1b;border-radius:24px;padding:12px 26px;font:900 34px/1.2 "Segoe UI";text-align:center;box-shadow:0 6px 0 #1b1b1b;z-index:44;pointer-events:none}.intro-bub.lunga{left:595px;font-size:24px;max-width:710px;bottom:10px;padding:6px 22px}</style>');
 function introStiva(parte=1){return new Promise(finito=>{
@@ -1780,7 +1781,7 @@ function introStiva(parte=1){return new Promise(finito=>{
     p.updateMatrixWorld(true);
     if(posaC.k>0){bd.getWorldPosition(spalla);testa.localToWorld(labbra.set(-.06,.03,.27));labbra.sub(spalla).applyQuaternion(qi.copy(p.quaternion).invert()).normalize();dv.set(posaC.dx,posaC.dy,posaC.dz).normalize().lerp(labbra,posaC.k).normalize();bd.quaternion.setFromUnitVectors(RD,dv);bd.updateMatrixWorld(true)}
     bd.localToWorld(mano.set(-.285,0,.02)).sub(g.position);boc.position.copy(mano);boc.rotation.set(-.8*posaC.k,p.rotation.y,0,'YXZ');
-    bocca.scale.y=parlando?.35+Math.abs(Math.sin(T*13))*.9:.28;lan.rotation.z=Math.sin(T*1.3)*.12;for(const m of onde){m.rotation.z=Math.sin(T*1.3)*.14;m.position.y=Math.sin(T*2.1)*.05}
+    const forza=parlando&&audioVoce?audioVoce.livello():0;bocca.scale.y=forza>.08?.35+Math.min(1,forza*1.8)*.9:.28;window.boccaIntro=bocca.scale.y;lan.rotation.z=Math.sin(T*1.3)*.12;for(const m of onde){m.rotation.z=Math.sin(T*1.3)*.14;m.position.y=Math.sin(T*2.1)*.05}
     if(scossa>0){scossa=Math.max(0,scossa-dt/SPEED*1.6);g.position.set(IX+Math.sin(T*53)*.22*scossa,Math.sin(T*47)*.16*scossa,0);lan.rotation.z+=Math.sin(T*9)*.5*scossa}else g.position.set(IX,0,0);};
   ogni.push(passo);
   const a=(dove,mira,ms)=>volo({pos:qui(...dove),look:qui(...mira)},ms);
@@ -1798,12 +1799,8 @@ function introStiva(parte=1){return new Promise(finito=>{
   const dici=async(t,chi='turno-salmastro',fumetto=true)=>{vivo();bubE?.remove();if(fumetto){bubE=el('intro-bub'+(t.length>48?' lunga':''),t,[0,0],UI);bubE.style.left=bubE.style.top=''}(window.introLog=window.introLog||[]).push({t,chi});
     const f=trovaVoce(chi,t),s=(DURATE[f]||2.5)*1000;parlando=chi!='narratore';await Promise.all([parla(t,chi=='narratore'?undefined:{id:chi,nome:'Capitano Salmastro'}),pausa(s)]);parlando=false;await pausa(180);vivo()};
   const bevi=async()=>{await muoviPosa({k:1,tx:-.3},600);suonoFile('sorso',.9,'sorso')||SND.blub();await pausa(800);vivo();await muoviPosa({k:0,tx:.12},500);await muoviPosa({dy:-.7},180);SND.tonfo();scossa=.35;await muoviPosa({dy:-.35},200)};
-  const comincia=()=>{
-    salta=el('',"<svg width='70' height='40' viewBox='0 0 70 40'><path d='M8 6L32 20L8 34ZM36 6L60 20L36 34Z' fill='#1b1b1b' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg><div>"+SALTA_T[0].t+"</div>",[0,0],UI);salta.id='intro-salta';salta.style.left=salta.style.top='';salta.onpointerdown=()=>{audio();SND.clic();chiudi()};
-    fr=el('',"<svg width='60' height='70' viewBox='0 0 60 70'><path d='M20 5H40V36H55L30 65L5 36H20Z' fill='#FD42D2' stroke='#1b1b1b' stroke-width='5' stroke-linejoin='round'/></svg>",[0,0],UI);fr.id='intro-freccia';fr.style.left=fr.style.top=''};
   const fine=async()=>{SND.fanfara();await pausa(600);vivo();const giu=await lampo(450);chiudi();await giu()};
   const recita1=async()=>{
-    await dici(SALTA_T[0].t,'narratore',false);fr?.remove();
     a([2.6,3,11],[.6,1.8,0],4200);
     // disperato: la nave nemica spara, lui scuote la testa e picchia il boccale
     cannonata();muoviPosa({dy:.2,tx:-.08},300).then(()=>muoviPosa({dy:-.7},200)).then(()=>{SND.tonfo();return muoviPosa({dy:-.35,tx:.1},250)}).then(()=>anim(1300,t=>{posaC.ty=Math.sin(t*Math.PI*6)*.35}));
@@ -1822,7 +1819,6 @@ function introStiva(parte=1){return new Promise(finito=>{
     muoviPosa({sx:.1,sy:.05,sz:1,tx:-.05,tz:0,ox:0},400);a([0,2.9,10],[-.7,2,1.9],1800);await dici(FRASI_INTRO[8].t);
     muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1},300);await fine()};
   const recita2=async()=>{
-    await dici(SALTA_T[0].t,'narratore',false);fr?.remove();
     muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1},400);a([.8,3.1,10.4],[.1,2,0],3000);await dici(FRASI_SECONDA[0].t);
     await muoviPosa({sx:.1,sy:.05,sz:1,dx:-.45,dy:-.3,dz:.84},350);await dici(FRASI_SECONDA[1].t);
     // si alza davanti al tavolo e mostra la carta con gli assi
@@ -1830,7 +1826,7 @@ function introStiva(parte=1){return new Promise(finito=>{
     await muoviPosa({dx:-.9,dy:.45,dz:-.1,ty:-.6},350);anim(3600,t=>{mappa.scale.setScalar(1+Math.abs(Math.sin(t*Math.PI*3))*.28);mappa.position.z=-3.5+Math.sin(t*Math.PI)*.25});await dici(FRASI_SECONDA[2].t);await dici(FRASI_SECONDA[3].t);
     await muoviPosa({dx:-.45,dy:-.3,dz:.84,ty:0},250);cannonata();anim(500,t=>{p.position.y=Math.sin(t*Math.PI)*.8});a([.2,3,11.8],[.3,1.85,0],700);await dici(FRASI_SECONDA[4].t);cannonata();
     muoviPosa({sx:.1,sy:.05,sz:1,ox:.14},350);a([.6,3,11],[.3,1.8,1],2600);setTimeout(()=>{if(!chiuso)muoviPosa({sx:.55,sy:.83,sz:.1,dx:-.55,dy:.83,dz:.1,ox:0},300)},3200/(navigator.webdriver?SPEED:1));await dici(FRASI_SECONDA[5].t);await fine()};
-  const parti=async()=>{audio();musica('notte');comincia();try{await(parte==1?recita1():recita2())}catch(x){if(x!=='salta'){console.error(x);chiudi()}}};
+  const parti=async()=>{audio();musica('notte');try{await(parte==1?recita1():recita2())}catch(x){if(x!=='salta'){console.error(x);chiudi()}}};
   if(parte==1){via=el('',"<svg width='80' height='80' viewBox='0 0 80 80'><path d='M22 12L68 40L22 68Z' fill='#1b1b1b' stroke='#1b1b1b' stroke-width='8' stroke-linejoin='round'/></svg>",[0,0],UI);via.id='intro-via';via.style.left=via.style.top='';
     tFor=setTimeout(()=>via.classList.add('forte'),20000);via.onpointerdown=()=>{if(!via.isConnected)return;SND.clic();via.remove();clearTimeout(tFor);parti()}}
   else parti();
@@ -1839,6 +1835,17 @@ function introStiva(parte=1){return new Promise(finito=>{
 // dopo il livello 1: la stiva con la sfida nuova, poi il livello 2 (Valerio 11/12/2026)
 async function dopoLivello(n){if(n===1){stato='menu';modo='';togliEtichette();PAN.style.display='none';$('hud').innerHTML='';FX.innerHTML='';await introStiva(2)}iniziaLivello(n+1)}
 async function dopoIntro(){await introStiva();sfondoMenu();if(leggiPartita()||fatti().length)menu();else{menu();iniziaLivello(1)}}
+
+/*VIGNETTE*/
+// per tools/controlla-vignette-giochi.py: ogni frase dell'introduzione, del tutorial e dei pirati nel suo fumetto; deve starci dentro e stare sullo schermo
+window.__vignette=scan=>{const err=[...scan('schermata')];
+  const frasi=[...FRASI_INTRO.map(x=>x.t),...FRASI_SECONDA.map(x=>x.t),...Object.values(FRASI_TUT),...Object.values(FR).flat()].filter(t=>typeof t=='string');
+  for(const t of frasi){const b=el('intro-bub'+(t.length>48?' lunga':''),t,[0,0],UI);b.style.left=b.style.top='';b.style.animation='none';
+    const r=b.getBoundingClientRect(),u=UI.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(b);const s=g.getBoundingClientRect();
+    if(s.left<r.left+3||s.right>r.right-3||s.top<r.top||s.bottom>r.bottom)err.push('«'+t+'» esce dal fumetto');
+    if(r.left<u.left-1||r.right>u.right+1||r.top<u.top-1||r.bottom>u.bottom+1)err.push('il fumetto «'+t+'» esce dallo schermo');b.remove()}
+  window.vignetteProvate=frasi.length;return err};
+/*FINEVIGNETTE*/
 
 // ---------- avvio ----------
 let fatto=0;await Promise.all(NOMI.map(n=>carica(n).then(()=>{fatto++;$('carb').style.width=(fatto/NOMI.length*100)+'%'})));
